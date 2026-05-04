@@ -1,0 +1,1690 @@
+{
+  "method": "rag",
+  "runAt": "2026-05-04T21:53:10.691Z",
+  "topK": 5,
+  "totalQuestions": 48,
+  "avgLatencyMs": 3508,
+  "totalCostUsd": 0.102264,
+  "perQuestion": [
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is the relativity of simultaneity?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the provided passages, the relativity of simultaneity refers to the idea that simultaneity is not absolute but varies depending on motion. As stated, **absolute rest contradicts relative rest, as simultaneity varies with motion** [1], meaning two events that appear simultaneous to one observer may not appear simultaneous to another observer in a different state of motion.\n\nThis concept is closely tied to the observer's frame of reference [3][4], where relative motion defines how events are perceived. Additionally, light speed remains constant regardless of the observer's motion [5], which further reinforces why simultaneity must differ between observers moving relative to one another, rather than being a universal, fixed property.",
+      "latencyMs": 5611,
+      "retrievedPassages": [
+        {
+          "text": "Absolute rest contradicts relative rest, as simultaneity varies with motion.",
+          "score": 0.5971567295504265
+        },
+        {
+          "text": "Physical phenomena appear consistent across different observers, ensuring synchronized stationary clocks.",
+          "score": 0.42429368661775335
+        },
+        {
+          "text": "Emphasizing the observer's frame of reference underscores the concept of relative motion.",
+          "score": 0.4202985079672157
+        },
+        {
+          "text": "Relative motion embodies the observer's frame of reference, defining their movement.",
+          "score": 0.38986499846725936
+        },
+        {
+          "text": "The postulate of light propagation asserts that light speed is independent of the motion of its source or observer.",
+          "score": 0.3858215863019879
+        }
+      ],
+      "topPassageScore": 0.5971567295504265,
+      "costUsd": 0.002802,
+      "tokensIn": 209,
+      "tokensOut": 145
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "How does time dilation occur?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to fully explain how time dilation occurs. The passages touch on related concepts such as relative motion, frames of reference, and simultaneity varying with motion [3][4], but they do not directly describe the mechanism of time dilation.\n\nThe closest relevant information is that simultaneity varies with motion [3] and that an observer's frame of reference defines their movement [2][4], which are foundational ideas connected to time dilation. However, a complete explanation of time dilation — such as how moving clocks tick slower relative to stationary ones — is not present in these passages.",
+      "latencyMs": 4349,
+      "retrievedPassages": [
+        {
+          "text": "Physical phenomena appear consistent across different observers, ensuring synchronized stationary clocks.",
+          "score": 0.4176733596520257
+        },
+        {
+          "text": "Emphasizing the observer's frame of reference underscores the concept of relative motion.",
+          "score": 0.33924240221609164
+        },
+        {
+          "text": "Absolute rest contradicts relative rest, as simultaneity varies with motion.",
+          "score": 0.30085120236748164
+        },
+        {
+          "text": "Relative motion embodies the observer's frame of reference, defining their movement.",
+          "score": 0.29550199963495455
+        },
+        {
+          "text": "An external reference frame correlates with the movement of points within a rigid body, affecting measurements and observations.",
+          "score": 0.28970167828916854
+        }
+      ],
+      "topPassageScore": 0.4176733596520257,
+      "costUsd": 0.002595,
+      "tokensIn": 205,
+      "tokensOut": 132
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is the Lorentz transformation?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages cover topics such as relative motion, frames of reference, laws of physics in inertial frames, and the constant speed of light, but none of them specifically describe or define the Lorentz transformation. [1][2][5]\n\nTo properly explain the Lorentz transformation, additional information would be needed about the mathematical equations that relate space and time coordinates between different inertial frames moving relative to each other.",
+      "latencyMs": 6557,
+      "retrievedPassages": [
+        {
+          "text": "Relative motion embodies the observer's frame of reference, defining their movement.",
+          "score": 0.3515280420744648
+        },
+        {
+          "text": "Laws of physics remain consistent across inertial frames of reference, maintaining uniformity in scientific principles.",
+          "score": 0.34618295732317445
+        },
+        {
+          "text": "An external reference frame correlates with the movement of points within a rigid body, affecting measurements and observations.",
+          "score": 0.3357360251795572
+        },
+        {
+          "text": "Emphasizing the observer's frame of reference underscores the concept of relative motion.",
+          "score": 0.3215057689446679
+        },
+        {
+          "text": "The postulate of light propagation entails a constant speed of light in empty space.",
+          "score": 0.3081381634404591
+        }
+      ],
+      "topPassageScore": 0.3515280420744648,
+      "costUsd": 0.0022199999999999998,
+      "tokensIn": 215,
+      "tokensOut": 105
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is the Higgs boson?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain any information about the Higgs boson. The passages only discuss charged particles in motion, electric and magnetic fields, electrodynamic actions, and the postulate of light propagation. Therefore, this question cannot be answered using the available material.",
+      "latencyMs": 2741,
+      "retrievedPassages": [
+        {
+          "text": "A thorough understanding is crucial for comprehending the dynamics of charged particles in motion.",
+          "score": 0.2546562126699144
+        },
+        {
+          "text": "Charged particles in motion depend on the interplay of electric and magnetic fields.",
+          "score": 0.228687868779753
+        },
+        {
+          "text": "Charged particles in motion affect electrodynamic actions, impacting surrounding magnetic fields and conducting materials.",
+          "score": 0.19060295069437522
+        },
+        {
+          "text": "The postulate of light propagation entails a constant speed of light in empty space.",
+          "score": 0.17452159380972257
+        },
+        {
+          "text": "The postulate of light propagation asserts that light speed is independent of the motion of its source or observer.",
+          "score": 0.1718592763997259
+        }
+      ],
+      "topPassageScore": 0.2546562126699144,
+      "costUsd": 0.0015509999999999999,
+      "tokensIn": 217,
+      "tokensOut": 60
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is dark matter halo?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain any information about dark matter halos. The passages only discuss topics such as charged particles in motion, electric and magnetic fields, the speed of light, and Doppler's Principle. Therefore, this question cannot be answered using the available material.",
+      "latencyMs": 2800,
+      "retrievedPassages": [
+        {
+          "text": "Charged particles in motion affect electrodynamic actions, impacting surrounding magnetic fields and conducting materials.",
+          "score": 0.22994163300514842
+        },
+        {
+          "text": "The postulate of light propagation entails a constant speed of light in empty space.",
+          "score": 0.22399325962503228
+        },
+        {
+          "text": "The document title encapsulates the topic of Doppler’s Principle and aberration.",
+          "score": 0.22063766855290043
+        },
+        {
+          "text": "Charged particles in motion depend on the interplay of electric and magnetic fields.",
+          "score": 0.19014987443169923
+        },
+        {
+          "text": "A thorough understanding is crucial for comprehending the dynamics of charged particles in motion.",
+          "score": 0.17993901874016452
+        }
+      ],
+      "topPassageScore": 0.22994163300514842,
+      "costUsd": 0.0015179999999999998,
+      "tokensIn": 211,
+      "tokensOut": 59
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is loop quantum gravity?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain any information about loop quantum gravity. The passages only cover topics such as the laws of physics in inertial frames, the speed of light, charged particles in motion, and electrodynamic actions [1][2][3][4][5].\n\nTherefore, I cannot answer your question about loop quantum gravity based solely on the given material.",
+      "latencyMs": 2726,
+      "retrievedPassages": [
+        {
+          "text": "Laws of physics remain consistent across inertial frames of reference, maintaining uniformity in scientific principles.",
+          "score": 0.28231255441232234
+        },
+        {
+          "text": "The postulate of light propagation entails a constant speed of light in empty space.",
+          "score": 0.2778521137526708
+        },
+        {
+          "text": "A thorough understanding is crucial for comprehending the dynamics of charged particles in motion.",
+          "score": 0.24753590275636347
+        },
+        {
+          "text": "Two distinct cases encompass electrodynamic actions, influencing wave equations.",
+          "score": 0.24000045578930637
+        },
+        {
+          "text": "The postulate of light propagation asserts that light speed is independent of the motion of its source or observer.",
+          "score": 0.2334655662424055
+        }
+      ],
+      "topPassageScore": 0.28231255441232234,
+      "costUsd": 0.0018239999999999999,
+      "tokensIn": 213,
+      "tokensOut": 79
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is information entropy?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the provided passages, a complete definition of information entropy is not fully available. However, the passages do suggest that information is measured on a **logarithmic scale**, which is a core component of entropy.\n\nFrom the passages, information quantity uses logarithmic measurement to capture the complexity of messages, and this logarithmic measure quantifies the amount of information transmitted [1][3][4]. Information entropy, by extension, relates to how these logarithmic measures align with information theory principles to accurately quantify information [5]. However, the passages do not explicitly define information entropy in full detail.",
+      "latencyMs": 5947,
+      "retrievedPassages": [
+        {
+          "text": "Information quantity is measured using a logarithmic scale.",
+          "score": 0.5695158887422291
+        },
+        {
+          "text": "Information transmission efficiency reflects dimension rate measures, indicating how effectively data is transferred within a system.",
+          "score": 0.5002515340138891
+        },
+        {
+          "text": "Logarithms produce information by measuring the complexity of messages in information theory.",
+          "score": 0.47925045193140375
+        },
+        {
+          "text": "A logarithmic measure quantifies the amount of information transmitted.",
+          "score": 0.4777651853570198
+        },
+        {
+          "text": "Alignment with information theory principles results in accurate quantification of information.",
+          "score": 0.472035576160426
+        }
+      ],
+      "topPassageScore": 0.5695158887422291,
+      "costUsd": 0.00246,
+      "tokensIn": 190,
+      "tokensOut": 126
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "How is channel capacity defined?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "## Channel Capacity Definition\n\nChannel capacity is defined as the maximum rate of information transfer within a communication system. It represents the upper limit of how much information can be reliably transmitted through a channel. [1]\n\nThe channel capacity formula incorporates multiple variables, including time, message type, and channel variability, which together determine this maximum transfer rate. This measure is fundamental to quantifying transmission efficiency and enabling precise measurement of data throughput in communication systems. [2][3]",
+      "latencyMs": 2995,
+      "retrievedPassages": [
+        {
+          "text": "Channel capacity C defines the variable that represents the maximum rate of information transfer.",
+          "score": 0.7118881035978701
+        },
+        {
+          "text": "The channel capacity formula incorporates variables representing time, message type, and channel variability.",
+          "score": 0.7013402209974535
+        },
+        {
+          "text": "Quantification of information includes transmission efficiency, allowing precise measurement of data throughput in communication systems.",
+          "score": 0.499268843803964
+        },
+        {
+          "text": "Dimension rates measure the efficiency of communication systems based on the rate of data transfer and system capacity.",
+          "score": 0.4982141365584143
+        },
+        {
+          "text": "Role in communication system design depends on dimension rate measures, guiding the optimization of information flow.",
+          "score": 0.4327403558262632
+        }
+      ],
+      "topPassageScore": 0.7118881035978701,
+      "costUsd": 0.002148,
+      "tokensIn": 211,
+      "tokensOut": 101
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is a noisy channel coding theorem?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to fully answer what the noisy channel coding theorem is. The passages touch on related concepts such as noise distorting transmitted signals [2] and channel capacity formulas incorporating variables for time, message type, and channel variability [3], but they do not explicitly define or describe the noisy channel coding theorem itself.\n\nFrom what the passages do offer, we can gather that effective communication involves managing noise in channels [2] and that mathematically sound approaches aligned with information theory principles enable accurate quantification of information [1][4]. However, a direct explanation of the noisy channel coding theorem is not present in the provided material.",
+      "latencyMs": 4451,
+      "retrievedPassages": [
+        {
+          "text": "A mathematically sound approach aligns with information theory principles.",
+          "score": 0.4132451064564923
+        },
+        {
+          "text": "Obstacles in communication depend on noise, which can distort transmitted signals.",
+          "score": 0.39873869926899724
+        },
+        {
+          "text": "The channel capacity formula incorporates variables representing time, message type, and channel variability.",
+          "score": 0.37550729509005415
+        },
+        {
+          "text": "Alignment with information theory principles results in accurate quantification of information.",
+          "score": 0.3702113377388612
+        },
+        {
+          "text": "Modulation methods adapt to the characteristics of the medium to ensure effective signal transmission over various channels.",
+          "score": 0.3591762206422086
+        }
+      ],
+      "topPassageScore": 0.4132451064564923,
+      "costUsd": 0.0027029999999999997,
+      "tokensIn": 201,
+      "tokensOut": 140
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is convolutional neural network backpropagation?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain any information about convolutional neural networks or backpropagation. The passages only discuss topics related to logarithms, information theory, communication systems, and mathematical models.\n\nTherefore, I cannot answer your question about convolutional neural network backpropagation based solely on the given passages. [1][2][3][4][5]",
+      "latencyMs": 2615,
+      "retrievedPassages": [
+        {
+          "text": "Logarithms produce information by measuring the complexity of messages in information theory.",
+          "score": 0.224649964209797
+        },
+        {
+          "text": "Sources of information transmit messages through communication systems, utilizing defined conditional probabilities for message recovery.",
+          "score": 0.2190293371249168
+        },
+        {
+          "text": "Speed enhances the efficiency of mathematical models in continuous scenarios.",
+          "score": 0.21166432377963662
+        },
+        {
+          "text": "Logarithmic measures consist of the amount of information contained within a message.",
+          "score": 0.20530888288871618
+        },
+        {
+          "text": "Logarithmic measures of information align with the scaling of information within a system.",
+          "score": 0.19913236529088676
+        }
+      ],
+      "topPassageScore": 0.224649964209797,
+      "costUsd": 0.0018479999999999998,
+      "tokensIn": 206,
+      "tokensOut": 82
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is quantum cryptography?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer the question about quantum cryptography. The passages only discuss information theory principles, quantification of information, transmission efficiency, and communication systems in general terms [1][2][3][4][5].\n\nNone of the passages mention quantum cryptography, quantum mechanics, or related concepts. To get an accurate answer about quantum cryptography, you would need passages specifically addressing that topic.",
+      "latencyMs": 2966,
+      "retrievedPassages": [
+        {
+          "text": "Alignment with information theory principles results in accurate quantification of information.",
+          "score": 0.36292860003830607
+        },
+        {
+          "text": "A mathematically sound approach aligns with information theory principles.",
+          "score": 0.3401110466330929
+        },
+        {
+          "text": "Quantification of information includes transmission efficiency, allowing precise measurement of data throughput in communication systems.",
+          "score": 0.3335316215340254
+        },
+        {
+          "text": "Communication systems incorporate measures of information to quantify data uncertainty.",
+          "score": 0.3081280451779078
+        },
+        {
+          "text": "Sources of information transmit messages through communication systems, utilizing defined conditional probabilities for message recovery.",
+          "score": 0.296166182388262
+        }
+      ],
+      "topPassageScore": 0.36292860003830607,
+      "costUsd": 0.0019229999999999998,
+      "tokensIn": 196,
+      "tokensOut": 89
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is a Markov decision process?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages discuss message delivery processes, probability functions, mathematical models, and communication systems, but none of them describe or define a Markov decision process. [1][5]",
+      "latencyMs": 2268,
+      "retrievedPassages": [
+        {
+          "text": "Message delivery process relies on fundamental principles governing the probability function P(x y), which describes having message x and final output y.",
+          "score": 0.30520464303106504
+        },
+        {
+          "text": "Speed enhances the efficiency of mathematical models in continuous scenarios.",
+          "score": 0.27404271922910206
+        },
+        {
+          "text": "Mathematical models improve efficiency when applied correctly.",
+          "score": 0.2705933721830082
+        },
+        {
+          "text": "Mathematical models expand their applicability across different scenarios.",
+          "score": 0.2685821001955014
+        },
+        {
+          "text": "Sources of information transmit messages through communication systems, utilizing defined conditional probabilities for message recovery.",
+          "score": 0.2500615783658947
+        }
+      ],
+      "topPassageScore": 0.30520464303106504,
+      "costUsd": 0.0013709999999999998,
+      "tokensIn": 197,
+      "tokensOut": 52
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What is the double helix structure?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the provided passages, the double helix structure is a helical configuration that provides overall stability and functionality to DNA, supporting its structural integrity and operational efficiency. This framework is essential for maintaining the integrity of the DNA molecule. [1][2][4]\n\nWithin this helical framework, chain structures operate to allow the formation of specific base pairs. The helical chains also rely on physical properties of DNA, including its open structure and high water content, which contribute to the overall characteristics of the double helix. [3][5]",
+      "latencyMs": 4135,
+      "retrievedPassages": [
+        {
+          "text": "Helical configuration requires overall stability and functionality of the structure, supporting the integrity of DNA.",
+          "score": 0.5819386439154131
+        },
+        {
+          "text": "The helical configuration consists of stability and functionality, ensuring the integrity and operational efficiency of DNA.",
+          "score": 0.5757665447740697
+        },
+        {
+          "text": "Chain structure operates within a helical framework, allowing for the formation of specific base pairs.",
+          "score": 0.5576549345941878
+        },
+        {
+          "text": "The helical configuration of DNA contributes significantly to its stability and functionality.",
+          "score": 0.5534203387689623
+        },
+        {
+          "text": "Helical chains rely on physical properties of DNA, including the open structure and high water content.",
+          "score": 0.5417885224363732
+        }
+      ],
+      "topPassageScore": 0.5819386439154131,
+      "costUsd": 0.0023309999999999997,
+      "tokensIn": 212,
+      "tokensOut": 113
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "How are the bases paired?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "## DNA Base Pairing\n\nIn DNA, bases follow specific pairing rules where adenine pairs with thymine, and guanine pairs with cytosine. These pairings are not random but follow strict complementary rules that maintain the structural integrity of the DNA molecule. [4]\n\nThese specific base pairs form stable structures, and the base sequence on one strand determines the paired sequence on the opposite strand. This complementary pairing ensures the overall stability and proper biological function of the DNA molecule. [1][2][5]",
+      "latencyMs": 4031,
+      "retrievedPassages": [
+        {
+          "text": "Specific base pairs in DNA consist of certain nucleotide sequences that form stable structures.",
+          "score": 0.49849993135446435
+        },
+        {
+          "text": "Base sequence of DNA contains genetic information by determining the paired sequence on the opposite strand.",
+          "score": 0.49819065291921133
+        },
+        {
+          "text": "Certain nucleotide sequences produce stable base pairs due to the specific pairing rules of DNA bases.",
+          "score": 0.48785795200925497
+        },
+        {
+          "text": "Adenine base pairs with thymine base, while guanine pairs with cytosine, maintaining the specific structure of DNA.",
+          "score": 0.47801475922719555
+        },
+        {
+          "text": "Base pairing in DNA structure consists of overall stability and function of the DNA molecule, ensuring proper biological function.",
+          "score": 0.4770167711572351
+        }
+      ],
+      "topPassageScore": 0.49849993135446435,
+      "costUsd": 0.0023669999999999997,
+      "tokensIn": 224,
+      "tokensOut": 113
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What holds the two chains together?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the provided passages, the two chains in DNA are held together by **hydrogen bonds**. Specifically, these bonds form between complementary base pairs: adenine-thymine and guanine-cytosine pairs, which create critical connections between the strands. [5]\n\nThese interactions occur within a helical framework, where the chain structure allows for the formation of specific base pairs. [4] The helical arrangement also requires interactions within DNA to ensure the stability and function of the molecule. [1]",
+      "latencyMs": 4022,
+      "retrievedPassages": [
+        {
+          "text": "Helical chains require interactions within DNA, ensuring stability and function of the molecule.",
+          "score": 0.5136455541985219
+        },
+        {
+          "text": "Presentation includes the structure under investigation, featuring three intertwined chains with phosphates near the fiber axis.",
+          "score": 0.48269733172861873
+        },
+        {
+          "text": "Simple linear chains play a role in contributing to the stability and functionality of DNA.",
+          "score": 0.480390061601454
+        },
+        {
+          "text": "Chain structure operates within a helical framework, allowing for the formation of specific base pairs.",
+          "score": 0.4516873655156224
+        },
+        {
+          "text": "Hydrogen bonds contain adenine-thymine and guanine-cytosine pairs, forming critical connections between strands.",
+          "score": 0.45056228789083846
+        }
+      ],
+      "topPassageScore": 0.5136455541985219,
+      "costUsd": 0.002307,
+      "tokensIn": 219,
+      "tokensOut": 110
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What is CRISPR gene editing?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages only discuss general topics such as DNA replication, DNA stability, experimental ratios related to DNA structure, and genetic information integrity [1-5]. None of them mention CRISPR gene editing or describe how it works.",
+      "latencyMs": 3277,
+      "retrievedPassages": [
+        {
+          "text": "Genetic material copying process consists of fundamental biological mechanisms ensuring the accurate replication of genetic information.",
+          "score": 0.3176373225904266
+        },
+        {
+          "text": "Experimental ratios help understand interactions within DNA, providing insights into its structure and function.",
+          "score": 0.30163153253526065
+        },
+        {
+          "text": "Overall stability and function of the DNA molecule depend on placement crises affecting DNA stability and function, highlighting critical dependencies.",
+          "score": 0.2953650064885401
+        },
+        {
+          "text": "Experimental ratios offer insights into the structural composition and behavior of DNA, aiding in its characterization.",
+          "score": 0.27679377141925987
+        },
+        {
+          "text": "Integrity of genetic information requires consistent interactions to maintain accurate information transfer.",
+          "score": 0.2699663355717476
+        }
+      ],
+      "topPassageScore": 0.3176373225904266,
+      "costUsd": 0.001614,
+      "tokensIn": 218,
+      "tokensOut": 64
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What is messenger RNA translation?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer the question about messenger RNA translation. The passages discuss DNA structure, genetic information, replication, and base sequences, but do not mention messenger RNA (mRNA) or the translation process specifically. [1][2][5]",
+      "latencyMs": 2572,
+      "retrievedPassages": [
+        {
+          "text": "Within the molecule, the structure itself contains the genetic information necessary for life processes.",
+          "score": 0.22814689829946258
+        },
+        {
+          "text": "Genetic material copying process consists of fundamental biological mechanisms ensuring the accurate replication of genetic information.",
+          "score": 0.2244906494315554
+        },
+        {
+          "text": "Experimental ratios help understand interactions within DNA, providing insights into its structure and function.",
+          "score": 0.1951535512617576
+        },
+        {
+          "text": "Integrity of genetic information requires consistent interactions to maintain accurate information transfer.",
+          "score": 0.1900525505345024
+        },
+        {
+          "text": "Base sequence of DNA contains genetic information by determining the paired sequence on the opposite strand.",
+          "score": 0.18880671393506016
+        }
+      ],
+      "topPassageScore": 0.22814689829946258,
+      "costUsd": 0.0014939999999999999,
+      "tokensIn": 203,
+      "tokensOut": 59
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What is a mitochondrion?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages focus exclusively on DNA structure, molecular biology, and related structural characteristics such as chain configurations and phosphate arrangements. No passage mentions mitochondria or provides any definition or description of a mitochondrion.",
+      "latencyMs": 2496,
+      "retrievedPassages": [
+        {
+          "text": "Within the molecule, the structure itself contains the genetic information necessary for life processes.",
+          "score": 0.2614713263868305
+        },
+        {
+          "text": "The presentation includes DNA structures and their implications, providing insights into molecular biology.",
+          "score": 0.16498592025977366
+        },
+        {
+          "text": "Role highlights the water content within DNA structure, emphasizing its importance for the molecule's stability.",
+          "score": 0.1561808803750826
+        },
+        {
+          "text": "Presentation includes the structure under investigation, featuring three intertwined chains with phosphates near the fiber axis.",
+          "score": 0.15277154940461746
+        },
+        {
+          "text": "Layer line reflections capture structural characteristics by revealing the chain configuration repeats within DNA.",
+          "score": 0.15196458671834798
+        }
+      ],
+      "topPassageScore": 0.2614713263868305,
+      "costUsd": 0.0015149999999999999,
+      "tokensIn": 210,
+      "tokensOut": 59
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is loss aversion?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "## Loss Aversion\n\nLoss aversion is a psychological phenomenon where people experience losses more intensely than they enjoy equivalent gains. In Prospect Theory, negative outcomes carry greater psychological weight than positive ones of the same magnitude, meaning the pain of losing something feels stronger than the pleasure of gaining something equivalent. [1, 2]\n\n## Key Characteristic\n\nThis concept is captured by the **value function** in Prospect Theory, which mathematically represents how losses loom larger than gains in human decision-making. Essentially, people are more motivated to avoid losses than to acquire equivalent gains, making losses disproportionately impactful on behavior and choices. [2]",
+      "latencyMs": 4690,
+      "retrievedPassages": [
+        {
+          "text": "Negative outcomes are better than positive ones in prospect theory, showing loss aversion.",
+          "score": 0.6780092533041527
+        },
+        {
+          "text": "The value function in Prospect Theory captures loss aversion, indicating that people experience losses more intensely than they enjoy equivalent gains.",
+          "score": 0.6415389766578627
+        },
+        {
+          "text": "Risk aversion phenomenon contains smaller expected value acceptance, showing reluctance towards greater rewards.",
+          "score": 0.6333265586390618
+        },
+        {
+          "text": "Risk aversion phenomenon contains preference for less uncertainty, reflecting fear of unknowns.",
+          "score": 0.6118043094925376
+        },
+        {
+          "text": "The risk aversion phenomenon challenges the assumption of indifference to risk, highlighting variability in behavior.",
+          "score": 0.5925425030541172
+        }
+      ],
+      "topPassageScore": 0.6780092533041527,
+      "costUsd": 0.002781,
+      "tokensIn": 217,
+      "tokensOut": 142
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "How does the value function shape risk preferences?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "## How the Value Function Shapes Risk Preferences\n\nThe value function in Prospect Theory shapes risk preferences by capturing how individuals perceive gains and losses differently from their actual monetary worth. It adjusts based on an established reference point, meaning outcomes are evaluated relative to a baseline rather than in absolute terms. Crucially, the function reflects **loss aversion** — people experience losses more intensely than they enjoy equivalent gains, which directly influences risk-taking behavior [1][2][3].\n\nThis asymmetry leads to risk-averse behavior, where individuals show reluctance toward greater rewards and may accept smaller expected values to avoid potential losses. The value function thus challenges any assumption of indifference to risk, explaining variability in how people make decisions under uncertainty [4][5].",
+      "latencyMs": 4041,
+      "retrievedPassages": [
+        {
+          "text": "The value function in prospect theory adjusts based on the established reference point.",
+          "score": 0.5656124151343185
+        },
+        {
+          "text": "The value function in Prospect Theory captures loss aversion, indicating that people experience losses more intensely than they enjoy equivalent gains.",
+          "score": 0.5642861021077492
+        },
+        {
+          "text": "Subjective values assign a value function in Prospect Theory to quantify how individuals perceive gains and losses differently from their actual monetary worth.",
+          "score": 0.5547536486940046
+        },
+        {
+          "text": "Risk aversion phenomenon contains smaller expected value acceptance, showing reluctance towards greater rewards.",
+          "score": 0.5547493993698911
+        },
+        {
+          "text": "The risk aversion phenomenon challenges the assumption of indifference to risk, highlighting variability in behavior.",
+          "score": 0.5543222748317949
+        }
+      ],
+      "topPassageScore": 0.5656124151343185,
+      "costUsd": 0.00315,
+      "tokensIn": 230,
+      "tokensOut": 164
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is the certainty effect?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "The certainty effect is a concept within Prospect Theory where individuals prefer certain outcomes over uncertain ones. This preference for certainty leads people to avoid risk, even when uncertain options may offer better potential results. [1] [2] [3]\n\nBecause of this bias toward certainty, people often make suboptimal decisions, choosing options with less overall value. This occurs because uncertain outcomes frequently carry higher expected value than certain ones, but individuals still favor the guaranteed result over the potentially more beneficial uncertain alternative. [4] [5]",
+      "latencyMs": 5612,
+      "retrievedPassages": [
+        {
+          "text": "The certainty effect concept necessitates individual preference for certainty.",
+          "score": 0.7490767630909475
+        },
+        {
+          "text": "Prospect Theory framework includes the certainty effect concept.",
+          "score": 0.6790939274603673
+        },
+        {
+          "text": "Individual preference for certainty opposes uncertain outcome, leading to avoided risk.",
+          "score": 0.6000248839532722
+        },
+        {
+          "text": "Individual preference for certainty results in suboptimal decision-making outcome, often choosing less value.",
+          "score": 0.5646037030841898
+        },
+        {
+          "text": "Uncertain outcome equals higher expected value compared to certain outcomes.",
+          "score": 0.540934511581349
+        }
+      ],
+      "topPassageScore": 0.7490767630909475,
+      "costUsd": 0.002256,
+      "tokensIn": 192,
+      "tokensOut": 112
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is reinforcement learning credit assignment?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages cover topics such as the endowment effect, Prospect Theory, risk assessment, and risk aversion — none of which address reinforcement learning or the concept of credit assignment. I cannot provide an accurate answer based solely on the available material.",
+      "latencyMs": 2789,
+      "retrievedPassages": [
+        {
+          "text": "Study results confirm that individuals ascribe higher value to items they own, known as the endowment effect.",
+          "score": 0.285878603695704
+        },
+        {
+          "text": "Summary section of study depends on Prospect Theory framework, integrating behavioral insights.",
+          "score": 0.26753269822332315
+        },
+        {
+          "text": "Comparative risk assessment helps understand variability in risk acceptance, showing inconsistent choices.",
+          "score": 0.2659605138092084
+        },
+        {
+          "text": "Decision behaviors occur within conditions of risk.",
+          "score": 0.2605024187613866
+        },
+        {
+          "text": "Risk aversion phenomenon contains smaller expected value acceptance, showing reluctance towards greater rewards.",
+          "score": 0.25678862863797586
+        }
+      ],
+      "topPassageScore": 0.285878603695704,
+      "costUsd": 0.001608,
+      "tokensIn": 201,
+      "tokensOut": 67
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a Bayesian network conditional probability?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages only discuss cumulative probability distributions and general concepts of likelihood and outcomes. There is no mention of Bayesian networks or conditional probability in any of the passages [1][2][3][4][5].",
+      "latencyMs": 2427,
+      "retrievedPassages": [
+        {
+          "text": "A cumulative probability distribution contains probabilities, assigning a likelihood to each outcome within the distribution.",
+          "score": 0.428812582721948
+        },
+        {
+          "text": "A cumulative probability distribution contains likelihood, expressing the chance of occurrence for each distinct result in the distribution.",
+          "score": 0.39913386526701
+        },
+        {
+          "text": "Likelihood sequences different outcomes, reflecting the probability distribution of results.",
+          "score": 0.3908076089816976
+        },
+        {
+          "text": "Probabilities sequence different outcomes, indicating the likelihood of each result occurring.",
+          "score": 0.3758430556581055
+        },
+        {
+          "text": "A cumulative probability distribution contains different outcomes, representing all possible results of a decision under uncertainty.",
+          "score": 0.36948284322412
+        }
+      ],
+      "topPassageScore": 0.428812582721948,
+      "costUsd": 0.001533,
+      "tokensIn": 211,
+      "tokensOut": 60
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a recurrent neural network unit?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. None of the passages mention recurrent neural networks, neural network units, or any related concepts. The passages cover topics such as pattern identification, regression analysis, risk aversion, probability distributions, and likelihood sequences, but nothing about recurrent neural networks.",
+      "latencyMs": 2130,
+      "retrievedPassages": [
+        {
+          "text": "Identifying patterns and relationships operates on collected datasets to uncover underlying structures.",
+          "score": 0.24623896896773406
+        },
+        {
+          "text": "Regression analysis identifies patterns and relationships within datasets.",
+          "score": 0.23750902146076072
+        },
+        {
+          "text": "Risk aversion phenomenon contains smaller expected value acceptance, showing reluctance towards greater rewards.",
+          "score": 0.148490168705685
+        },
+        {
+          "text": "A cumulative probability distribution contains different outcomes, representing all possible results of a decision under uncertainty.",
+          "score": 0.1447710272067337
+        },
+        {
+          "text": "Likelihood sequences different outcomes, reflecting the probability distribution of results.",
+          "score": 0.14106694249531693
+        }
+      ],
+      "topPassageScore": 0.24623896896773406,
+      "costUsd": 0.001578,
+      "tokensIn": 196,
+      "tokensOut": 66
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "What is Q-learning?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the passages, Q-learning is a reinforcement learning algorithm used to estimate the **action-value function**. The core idea involves using the **Bellman equation** as an iterative update: Q(s,a) is updated based on the expected reward plus the discounted maximum future value, expressed as Q_{i+1}(s,a) = E[r + γ max_{a'} Q_i(s',a')|s,a]. [4]\n\nIn practice, a Q-network is trained by minimizing a sequence of loss functions at each iteration, and weights are updated after every time-step using samples from the behaviour distribution. Stochastic gradient descent is used to update the network weights during training. [1][3][5]",
+      "latencyMs": 5176,
+      "retrievedPassages": [
+        {
+          "text": "The network is trained with a variant of the Q-learning algorithm, with stochastic gradient descent to update the weights.",
+          "score": 0.586316378178271
+        },
+        {
+          "text": "The model is a convolutional neural network, trained with a variant of Q-learning, whose input is raw pixels and whose output is a value function estimating future rewards.",
+          "score": 0.5631985798554675
+        },
+        {
+          "text": "If the weights are updated after every time-step, and the expectations are replaced by single samples from the behaviour distribution ρ and the emulator E respectively, then we arrive at the familiar ",
+          "score": 0.5607983589536893
+        },
+        {
+          "text": "The basic idea behind many reinforcement learning algorithms is to estimate the actionvalue function, by using the Bellman equation as an iterative update, Qi+1 (s, a) = E [r + γ maxa0 Qi (s0, a0 )|s,",
+          "score": 0.5411696819823896
+        },
+        {
+          "text": "A Q-network can be trained by minimising a sequence of loss functions Li (θi ) that changes at each iteration i, h i 2 Li (θi ) = Es,a∼ρ(·) (yi − Q (s, a; θi )), (2)",
+          "score": 0.5101256822107327
+        }
+      ],
+      "topPassageScore": 0.586316378178271,
+      "costUsd": 0.0036,
+      "tokensIn": 355,
+      "tokensOut": 169
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "How does the loss function work?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "## Loss Function in Q-Network Training\n\nThe Q-network is trained by minimizing a sequence of loss functions L_i(θ_i) that changes at each iteration i. The loss function is defined as the expected squared difference between the target value y_i and the current Q-value estimate Q(s, a; θ_i), expressed as L_i(θ_i) = E[(y_i − Q(s, a; θ_i))²]. [2]\n\nTo optimize this loss function, the gradient is computed with respect to the network weights. The parameters from the previous iteration θ_i−1 are held fixed when optimizing the current loss function, ensuring stable updates. Rather than computing full expectations, stochastic gradient descent is used to update the weights efficiently during training. [1][3][4]",
+      "latencyMs": 4078,
+      "retrievedPassages": [
+        {
+          "text": "Differentiating the loss function with respect to the weights we arrive at the following gradient, h\u0010 \u0011 i 0 0 ∇θi Li (θi ) = Es,a∼ρ(·);s0 ∼E r + γ max 0 Q(s, a; θ i−1 ) − Q(s, a; θ i ) ∇ θi Q(s, a; θ ",
+          "score": 0.5466486731250706
+        },
+        {
+          "text": "A Q-network can be trained by minimising a sequence of loss functions Li (θi ) that changes at each iteration i, h i 2 Li (θi ) = Es,a∼ρ(·) (yi − Q (s, a; θi )), (2)",
+          "score": 0.4946040835473828
+        },
+        {
+          "text": "The parameters from the previous iteration θi−1 are held fixed when optimising the loss function Li (θi ).",
+          "score": 0.47667193725551077
+        },
+        {
+          "text": "Rather than computing the full expectations in the above gradient, it is often computationally expedient to optimise the loss function by stochastic gradient descent.",
+          "score": 0.4301463367682377
+        },
+        {
+          "text": "The network is trained with a variant of the Q-learning algorithm, with stochastic gradient descent to update the weights.",
+          "score": 0.3853347515662402
+        }
+      ],
+      "topPassageScore": 0.5466486731250706,
+      "costUsd": 0.003888,
+      "tokensIn": 371,
+      "tokensOut": 185
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "What is experience replay?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Experience replay is a mechanism that randomly samples previous transitions from past experiences to smooth the training distribution over many past behaviors [1]. This technique helps stabilize learning by breaking the correlation between consecutive training samples, allowing the agent to reuse and learn from a diverse set of past interactions rather than only the most recent ones [1].",
+      "latencyMs": 2572,
+      "retrievedPassages": [
+        {
+          "text": "an experience replay mechanism which randomly samples previous transitions, and thereby smooths the training distribution over many past behaviors.",
+          "score": 0.6204221997479339
+        },
+        {
+          "text": "Playing Atari with Deep Reinforcement Learning",
+          "score": 0.3643678601114396
+        },
+        {
+          "text": "We consider tasks in which an agent interacts with an environment E, in this case the Atari emulator, in a sequence of actions, observations and rewards.",
+          "score": 0.34034489596467427
+        },
+        {
+          "text": "The goal of the agent is to interact with the emulator by selecting actions in a way that maximises future rewards.",
+          "score": 0.32995569260351243
+        },
+        {
+          "text": "The network was not provided with any game-specific information or hand-designed visual features, and was not privy to the internal state of the emulator; it learned from nothing but the video input, ",
+          "score": 0.3292536970906439
+        }
+      ],
+      "topPassageScore": 0.6204221997479339,
+      "costUsd": 0.001827,
+      "tokensIn": 269,
+      "tokensOut": 68
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "What is a Boltzmann machine?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The passages do not contain enough information to fully answer what a Boltzmann machine is. The only mention is in passage [2], which lists a **restricted Boltzmann machine** as one type of neural network architecture used in these methods, alongside convolutional networks, multilayer perceptrons, and recurrent neural networks. No further description or definition is provided.\n\nTo get a proper explanation of what a Boltzmann machine is, you would need to consult a source beyond these passages. [2]",
+      "latencyMs": 3849,
+      "retrievedPassages": [
+        {
+          "text": "This formalism gives rise to a large but finite Markov decision process (MDP) in which each sequence is a distinct state.",
+          "score": 0.29806073989163445
+        },
+        {
+          "text": "These methods utilise a range of neural network architectures, including convolutional networks, multilayer perceptrons, restricted Boltzmann machines and recurrent neural networks, and have exploited",
+          "score": 0.2948824317068848
+        },
+        {
+          "text": "The optimal action-value function obeys an important identity known as the Bellman equation.",
+          "score": 0.2636396635499172
+        },
+        {
+          "text": "riedmiller} @ deepmind.",
+          "score": 0.25719439114729353
+        },
+        {
+          "text": "an experience replay mechanism which randomly samples previous transitions, and thereby smooths the training distribution over many past behaviors.",
+          "score": 0.23456123152287417
+        }
+      ],
+      "topPassageScore": 0.29806073989163445,
+      "costUsd": 0.002415,
+      "tokensIn": 250,
+      "tokensOut": 111
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "How does a transformer attention head compute?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain information about how a transformer attention head computes. The passages discuss Q-networks, neural network architectures used in reinforcement learning (such as convolutional networks and recurrent neural networks), and challenges in action-value function estimation. None of them describe transformer architecture or attention mechanisms.",
+      "latencyMs": 2410,
+      "retrievedPassages": [
+        {
+          "text": "We refer to a neural network function approximator with weights θ as a Q-network.",
+          "score": 0.27726323420335136
+        },
+        {
+          "text": "These methods utilise a range of neural network architectures, including convolutional networks, multilayer perceptrons, restricted Boltzmann machines and recurrent neural networks, and have exploited",
+          "score": 0.2691075161703932
+        },
+        {
+          "text": "In practice, this basic approach is totally impractical, because the action-value function is estimated separately for each sequence, without any generalisation.",
+          "score": 0.2679028039878855
+        },
+        {
+          "text": "DeepMind Technologies",
+          "score": 0.26333130723092346
+        },
+        {
+          "text": "The delay between actions and resulting rewards, which can be thousands of timesteps long, seems particularly daunting when compared to the direct association between inputs and targets found in super",
+          "score": 0.26019203993851575
+        }
+      ],
+      "topPassageScore": 0.27726323420335136,
+      "costUsd": 0.001788,
+      "tokensIn": 261,
+      "tokensOut": 67
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "What is the human brain visual cortex?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain information about the human brain visual cortex. The passages focus on reinforcement learning, deep learning, and neural network architectures used in AI systems, particularly for processing visual inputs in computational contexts. No biological or neuroscientific descriptions of the human visual cortex are included in the available text.",
+      "latencyMs": 3016,
+      "retrievedPassages": [
+        {
+          "text": "Atari 2600 is a challenging RL testbed that presents agents with a high dimensional visual input (210 × 160 RGB video at 60Hz) and a diverse and interesting set of tasks that were designed to be diffi",
+          "score": 0.3035914718360938
+        },
+        {
+          "text": "Learning to control agents directly from high-dimensional sensory inputs like vision and speech is one of the long-standing challenges of reinforcement learning (RL).",
+          "score": 0.2635718163728671
+        },
+        {
+          "text": "Recent advances in deep learning have made it possible to extract high-level features from raw sensory data, leading to breakthroughs in computer vision and speech recognition.",
+          "score": 0.26188399032571663
+        },
+        {
+          "text": "The model is a convolutional neural network, trained with a variant of Q-learning, whose input is raw pixels and whose output is a value function estimating future rewards.",
+          "score": 0.25406614311932374
+        },
+        {
+          "text": "These methods utilise a range of neural network architectures, including convolutional networks, multilayer perceptrons, restricted Boltzmann machines and recurrent neural networks, and have exploited",
+          "score": 0.24115070923670304
+        }
+      ],
+      "topPassageScore": 0.3035914718360938,
+      "costUsd": 0.002019,
+      "tokensIn": 328,
+      "tokensOut": 69
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is multi-head attention?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Multi-head attention is a mechanism that allows a model to jointly attend to information from different representation subspaces at various positions simultaneously. The input is projected into these different representation subspaces, which are then processed by the multiple attention heads. [1] [2]\n\nEach attention head specializes in diverse syntactic and semantic tasks, and their outputs are combined to produce a richer representation. This design also facilitates a tradeoff in parallelism, as the multiple heads can operate concurrently while focusing on different aspects of the input. [4] [5]",
+      "latencyMs": 4630,
+      "retrievedPassages": [
+        {
+          "text": "Multi-head attention enables the model to jointly attend to information from different representation subspaces at various positions, serving as a bridge.",
+          "score": 0.74479957790836
+        },
+        {
+          "text": "The input projects into different representation subspaces that are then attended to by multi-head attention.",
+          "score": 0.7258927135708971
+        },
+        {
+          "text": "Multi-head attention combines information from multiple representation subspaces, which can include sinusoidal positional encodings such as sine waves.",
+          "score": 0.6833396020626282
+        },
+        {
+          "text": "Attention mechanism facilitates a tradeoff in parallelism through the use of multiple attention heads specialized on different tasks.",
+          "score": 0.6649252703225285
+        },
+        {
+          "text": "Each attention head operates within the broader attention mechanism, focusing on diverse syntactic and semantic tasks.",
+          "score": 0.6375881934947181
+        }
+      ],
+      "topPassageScore": 0.74479957790836,
+      "costUsd": 0.00255,
+      "tokensIn": 240,
+      "tokensOut": 122
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "How does positional encoding work?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Positional encoding works by assigning each position in a sequence a continuous vector representation using sine and cosine waves at varying frequencies. These waves allow the model to capture positional information across different positions in the sequence. [1][2][4][5]\n\nAfter the positional encodings are generated, they are summed with the input embeddings. Dropout is then applied to these combined sums within both the encoder and decoder stacks, helping to regularize the model during training. [3]",
+      "latencyMs": 3450,
+      "retrievedPassages": [
+        {
+          "text": "Positional encoding in this work uses sine waves that have varying frequencies across positions.",
+          "score": 0.6594187102884933
+        },
+        {
+          "text": "Cosine waves, like sine, are used in positional encodings with different frequencies throughout the sequence.",
+          "score": 0.49492187057650966
+        },
+        {
+          "text": "The decoder applies dropout to the sums of input embeddings and positional encodings within both encoder and decoder stacks.",
+          "score": 0.4875042993589468
+        },
+        {
+          "text": "Representations are also combined using components such as cosine waves for encoding positions.",
+          "score": 0.4687241241328071
+        },
+        {
+          "text": "This deterministic encoder approach assigns each input symbol a corresponding continuous vector representation.",
+          "score": 0.4564766227366809
+        }
+      ],
+      "topPassageScore": 0.6594187102884933,
+      "costUsd": 0.0022500000000000003,
+      "tokensIn": 215,
+      "tokensOut": 107
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is layer normalization in the transformer?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the provided passages, layer normalization in the Transformer is a normalization step that is applied **after residual connections** around each sub-layer. This pattern — residual connection followed by layer normalization — is described as a **core formula** used in each layer of the Transformer. [1]\n\nThis structure is consistently applied in **both the encoder and decoder** components of the Transformer. Each sub-layer in these components is wrapped with a residual connection, and layer normalization follows that connection. [2][3]\n\n> *Note: The passages do not provide a deeper technical definition of layer normalization itself beyond its placement in the architecture.*",
+      "latencyMs": 4002,
+      "retrievedPassages": [
+        {
+          "text": "The residual connection followed by layer normalization represents a core formula used in each layer of the Transformer.",
+          "score": 0.704290964287551
+        },
+        {
+          "text": "The model employs residual connections around each sub-layer, followed by layer normalization in both the encoder and decoder.",
+          "score": 0.5933170841106701
+        },
+        {
+          "text": "In both the encoder and decoder, a residual connection wraps each sub-layer followed by layer normalization.",
+          "score": 0.5517573516114426
+        },
+        {
+          "text": "Embedding layers in the Transformer produce continuous vector representations with dimension dmodel = 512.",
+          "score": 0.537350564318324
+        },
+        {
+          "text": "The encoder layer of the Transformer produces a sequence of continuous representations from an input sequence of symbol representations.",
+          "score": 0.5174835486167693
+        }
+      ],
+      "topPassageScore": 0.704290964287551,
+      "costUsd": 0.002826,
+      "tokensIn": 232,
+      "tokensOut": 142
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is mixture-of-experts routing?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages focus on attention mechanisms, multi-head attention, self-attention layers, and sequence representation in neural networks, but **mixture-of-experts routing is not mentioned or described** in any of them [1][2][3][4][5].\n\nTo answer your question accurately, I would need passages specifically covering mixture-of-experts (MoE) architecture and its routing mechanisms.",
+      "latencyMs": 2917,
+      "retrievedPassages": [
+        {
+          "text": "Attention mechanism facilitates a tradeoff in parallelism through the use of multiple attention heads specialized on different tasks.",
+          "score": 0.28063413478709454
+        },
+        {
+          "text": "Multi-head attention enables the model to jointly attend to information from different representation subspaces at various positions, serving as a bridge.",
+          "score": 0.27979177153937035
+        },
+        {
+          "text": "The attention mechanism includes a masking technique where all keys, values, and queries derive from the same location, especially in self-attention layers.",
+          "score": 0.27361016900432356
+        },
+        {
+          "text": "Outputs from multiple heads feed into a concatenation process before further transformation.",
+          "score": 0.26297734891273494
+        },
+        {
+          "text": "Each layer is responsible for refining the representation of input sequences during the model's mapping process.",
+          "score": 0.26200294507782457
+        }
+      ],
+      "topPassageScore": 0.28063413478709454,
+      "costUsd": 0.0021809999999999998,
+      "tokensIn": 237,
+      "tokensOut": 98
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is FlashAttention kernel?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages only discuss general concepts of attention mechanisms, attention heads, encoder/decoder sub-layers, and self-attention — but make no mention of FlashAttention or its kernel implementation.",
+      "latencyMs": 2182,
+      "retrievedPassages": [
+        {
+          "text": "Each attention head operates within the broader attention mechanism, focusing on diverse syntactic and semantic tasks.",
+          "score": 0.4176884340480554
+        },
+        {
+          "text": "Each layer in the encoder and decoder contains attention sub-layers, where the Key (K) components feed into the attention weights computation.",
+          "score": 0.39972651746399407
+        },
+        {
+          "text": "The world of attention in this architecture contains attention sub-layers within both encoder and decoder layers.",
+          "score": 0.3937470582072241
+        },
+        {
+          "text": "Attention mechanism facilitates a tradeoff in parallelism through the use of multiple attention heads specialized on different tasks.",
+          "score": 0.39301876372813926
+        },
+        {
+          "text": "The attention mechanism includes a masking technique where all keys, values, and queries derive from the same location, especially in self-attention layers.",
+          "score": 0.3830677881656471
+        }
+      ],
+      "topPassageScore": 0.4176884340480554,
+      "costUsd": 0.001545,
+      "tokensIn": 240,
+      "tokensOut": 55
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is rotary position embedding?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages only describe basic positional encoding using sine and cosine waves [1][2] and general concepts about how positional information is added to input sequences [3][4][5]. Rotary position embedding (RoPE) is a distinct and more advanced technique not mentioned or described in any of the passages provided.",
+      "latencyMs": 2747,
+      "retrievedPassages": [
+        {
+          "text": "Positional encoding in this work uses sine waves that have varying frequencies across positions.",
+          "score": 0.48602050492867593
+        },
+        {
+          "text": "Representations are also combined using components such as cosine waves for encoding positions.",
+          "score": 0.40312091555078705
+        },
+        {
+          "text": "The sequence in the model comprises multiple inputs, to which positional information is added due to lack of recurrence and convolution.",
+          "score": 0.4013918593756975
+        },
+        {
+          "text": "This deterministic encoder approach assigns each input symbol a corresponding continuous vector representation.",
+          "score": 0.3984196490166716
+        },
+        {
+          "text": "An input sequence feeds into a stack of encoders that transform symbol representations into continuous representations.",
+          "score": 0.38341646503388477
+        }
+      ],
+      "topPassageScore": 0.48602050492867593,
+      "costUsd": 0.001881,
+      "tokensIn": 212,
+      "tokensOut": 83
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is a behavioral nudge?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "A behavioral nudge is a subtle form of guidance or strategic design that steers individuals toward particular actions or decisions. It works by influencing behavior without forcing a specific choice, instead gently directing people in a certain direction. [1][2][3]\n\nNudges are typically designed to align with users' own goals and long-term well-being, often encouraging prosocial actions. Rather than restricting options, they shape the environment or presentation of choices to promote better decision-making habits. [4][5]",
+      "latencyMs": 4294,
+      "retrievedPassages": [
+        {
+          "text": "Psychological nudges enable alterations in behavior, guiding individuals towards better decision-making habits.",
+          "score": 0.7423626963344251
+        },
+        {
+          "text": "Nudging techniques consist of providing subtle guidance to shape consumer behavior.",
+          "score": 0.7073595339316503
+        },
+        {
+          "text": "An overview of nudges produces specific behaviors by guiding individuals toward particular actions through strategic design.",
+          "score": 0.7005057040437922
+        },
+        {
+          "text": "Nudges are designed to align with user goals, promoting behaviors that enhance long-term well-being or convenience.",
+          "score": 0.6948005336447255
+        },
+        {
+          "text": "Nudges produce consumer behavior that aligns with the nudges' design, often encouraging prosocial actions.",
+          "score": 0.685647384150214
+        }
+      ],
+      "topPassageScore": 0.7423626963344251,
+      "costUsd": 0.002325,
+      "tokensIn": 220,
+      "tokensOut": 111
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "How does loss aversion influence choice?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the provided passages, I can offer a partial answer, though the term \"loss aversion\" specifically is not mentioned.\n\nThe passages suggest that how choices are framed or presented significantly influences consumer decisions. Highlighting negative outcomes can guide behavior [1], and significant shifts in consumer choices occur based on how options are framed [3]. This aligns with loss aversion principles, where emphasizing potential losses makes certain options more or less appealing [2].\n\nThe passages collectively indicate that variability in choices stems from presentation methods [4], and environmental changes can guide people toward beneficial decisions [5]. However, the passages do not explicitly discuss loss aversion as a psychological concept.",
+      "latencyMs": 4398,
+      "retrievedPassages": [
+        {
+          "text": "Highlighting certain aspects of choices can guide consumer behavior by emphasizing potential negative outcomes.",
+          "score": 0.5084012800535903
+        },
+        {
+          "text": "The choice presentation concept operates on the decision-making process to make certain options more appealing.",
+          "score": 0.4563912732440748
+        },
+        {
+          "text": "Significant shifts occur in consumer action choices based on how options are framed.",
+          "score": 0.4442743164417775
+        },
+        {
+          "text": "Variability in people's choices often stems from different presentation methods of available options.",
+          "score": 0.43637584097166215
+        },
+        {
+          "text": "Changes in the environment guide people toward beneficial choices by influencing how options are presented.",
+          "score": 0.42025115952056974
+        }
+      ],
+      "topPassageScore": 0.5084012800535903,
+      "costUsd": 0.0027660000000000002,
+      "tokensIn": 207,
+      "tokensOut": 143
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is the default option effect?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the provided passages, the default option effect relates to how choices are presented to influence decision-making. When certain options are made more appealing or set as the standard choice, people tend to select them with greater frequency [1][2].\n\nThe effect works by reducing barriers to desirable actions and framing options in ways that guide behavior toward particular outcomes [3][4]. Environmental changes and how options are presented can significantly shift which choices people make, including emphasizing potential negative outcomes to steer decisions in a specific direction [2][5].",
+      "latencyMs": 4051,
+      "retrievedPassages": [
+        {
+          "text": "The choice presentation concept operates on the decision-making process to make certain options more appealing.",
+          "score": 0.34415180869549
+        },
+        {
+          "text": "Changes in the environment guide people toward beneficial choices by influencing how options are presented.",
+          "score": 0.3252129753907446
+        },
+        {
+          "text": "A psychological principle of minimal effort facilitates advantageous behavior by reducing barriers to desirable actions.",
+          "score": 0.3237598292175599
+        },
+        {
+          "text": "Significant shifts occur in consumer action choices based on how options are framed.",
+          "score": 0.3194302844242003
+        },
+        {
+          "text": "Highlighting certain aspects of choices can guide consumer behavior by emphasizing potential negative outcomes.",
+          "score": 0.31596133035583196
+        }
+      ],
+      "topPassageScore": 0.34415180869549,
+      "costUsd": 0.002352,
+      "tokensIn": 209,
+      "tokensOut": 115
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is operant conditioning?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. None of the five passages define or describe operant conditioning. They focus on nudges, behavior modification, sustainable behaviors, minimal effort principles, and choice presentation — but do not mention operant conditioning specifically.",
+      "latencyMs": 2473,
+      "retrievedPassages": [
+        {
+          "text": "Effective nudges result in desirable behavior outcomes by focusing on the consequences of actions.",
+          "score": 0.3718202257822731
+        },
+        {
+          "text": "Specific behaviors focus on subtle interventions designed to modify consumer habits predictably.",
+          "score": 0.342371217239677
+        },
+        {
+          "text": "Sustainable behaviors encourage scene 15 by reinforcing positive behaviors over time through continuous feedback and rewards.",
+          "score": 0.33627524496183797
+        },
+        {
+          "text": "A psychological principle of minimal effort facilitates advantageous behavior by reducing barriers to desirable actions.",
+          "score": 0.32355001076522716
+        },
+        {
+          "text": "The choice presentation concept operates on the decision-making process to make certain options more appealing.",
+          "score": 0.3108369529579039
+        }
+      ],
+      "topPassageScore": 0.3718202257822731,
+      "costUsd": 0.001494,
+      "tokensIn": 213,
+      "tokensOut": 57
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is the dopamine reward circuit?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. None of the five passages mention the dopamine reward circuit, brain chemistry, or neuroscience concepts. The passages focus on nudges, sustainable behaviors, prosocial engagement, and gratification, but do not address the biological mechanisms of dopamine or reward circuits.",
+      "latencyMs": 3238,
+      "retrievedPassages": [
+        {
+          "text": "Sustainable behaviors encourage scene 15 by reinforcing positive behaviors over time through continuous feedback and rewards.",
+          "score": 0.3107635331507198
+        },
+        {
+          "text": "The microdonation nudge produces engagement in prosocial behavior by encouraging small, effortless contributions.",
+          "score": 0.27881310733372505
+        },
+        {
+          "text": "Effective nudges result in desirable behavior outcomes by focusing on the consequences of actions.",
+          "score": 0.2774042935502588
+        },
+        {
+          "text": "Scene 13 focuses on the positive reputation of nudges, emphasizing their role in fostering virtuous behaviors.",
+          "score": 0.27592615674719184
+        },
+        {
+          "text": "Immediate gratification contrasts with long-term benefits, highlighting the tension between short-term desires and future well-being.",
+          "score": 0.2673691378952977
+        }
+      ],
+      "topPassageScore": 0.3107635331507198,
+      "costUsd": 0.001746,
+      "tokensIn": 232,
+      "tokensOut": 70
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is cognitive behavioral therapy?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to answer this question. The passages focus on behavioral nudges, psychological principles of minimal effort, and consumer habit modification — none of which describe or define cognitive behavioral therapy (CBT). No relevant information about CBT can be found in the given text.",
+      "latencyMs": 2680,
+      "retrievedPassages": [
+        {
+          "text": "Specific behaviors focus on subtle interventions designed to modify consumer habits predictably.",
+          "score": 0.3983040342831555
+        },
+        {
+          "text": "Psychological nudges enable alterations in behavior, guiding individuals towards better decision-making habits.",
+          "score": 0.35693233783948564
+        },
+        {
+          "text": "A psychological principle of minimal effort facilitates advantageous behavior by reducing barriers to desirable actions.",
+          "score": 0.3265000778381918
+        },
+        {
+          "text": "Psychological principles of minimal effort leverage reducing energy consumption by encouraging ongoing efforts post-intervention.",
+          "score": 0.3054167356511177
+        },
+        {
+          "text": "Effective nudges result in desirable behavior outcomes by focusing on the consequences of actions.",
+          "score": 0.2966647899041738
+        }
+      ],
+      "topPassageScore": 0.3983040342831555,
+      "costUsd": 0.0015630000000000002,
+      "tokensIn": 211,
+      "tokensOut": 62
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is algorithmic pricing?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Algorithmic pricing is an automated pricing method that uses advanced algorithms to generate and adjust prices in real time. It differs from traditional pricing methods primarily through its automation capabilities and the frequency of price adjustments it enables in stores. [1] [4]\n\nInformation technology advances have made sophisticated algorithmic pricing methods possible, allowing businesses to leverage these algorithms not only for setting base prices but also for determining promotional discounts. Its adoption is typically guided by strategic business decisions. [2] [3] [5]",
+      "latencyMs": 4049,
+      "retrievedPassages": [
+        {
+          "text": "Algorithmic pricing relates to traditional pricing methods, differing in automation and real-time adjustments.",
+          "score": 0.7550501804669643
+        },
+        {
+          "text": "Advanced algorithms leverage algorithmic pricing, aiding in promotional discount determination.",
+          "score": 0.7449104133886962
+        },
+        {
+          "text": "Advances in information technology enable the use of sophisticated algorithmic pricing methods.",
+          "score": 0.7307121255350222
+        },
+        {
+          "text": "Algorithmic pricing generates prices, often increasing the frequency of price adjustments in stores.",
+          "score": 0.7300479620890974
+        },
+        {
+          "text": "Strategic decisions related to business strategy guide the adoption of algorithmic pricing.",
+          "score": 0.7298081787141608
+        }
+      ],
+      "topPassageScore": 0.7550501804669643,
+      "costUsd": 0.002193,
+      "tokensIn": 201,
+      "tokensOut": 106
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "How does price discrimination work?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain enough information to fully explain how price discrimination works. The passages only briefly mention price discrimination in the context of regulatory concerns and automated systems aimed at preventing discriminatory practices. [1][2]\n\nWhat can be gathered is that algorithmic pricing can personalize prices for different customers based on market conditions, which relates to differential pricing. [4] However, a detailed explanation of price discrimination mechanisms is not covered in these passages.",
+      "latencyMs": 2888,
+      "retrievedPassages": [
+        {
+          "text": "The implementation context of algorithmic pricing includes regulatory concerns about competition and price discrimination.",
+          "score": 0.5885727179808397
+        },
+        {
+          "text": "Automated pricing systems aim to prevent discriminatory practices by ensuring fair treatment of all consumers.",
+          "score": 0.5877294942788822
+        },
+        {
+          "text": "Ensuring fair pricing practices is part of the managerial challenges faced in algorithmic pricing.",
+          "score": 0.4987276367017485
+        },
+        {
+          "text": "Algorithmic pricing incorporates various market conditions, personalizing prices for different customers.",
+          "score": 0.49068659708693774
+        },
+        {
+          "text": "Strategic pricing considerations explore the impact of algorithmic pricing, such as the implementation of skimming strategies.",
+          "score": 0.4873221917170097
+        }
+      ],
+      "topPassageScore": 0.5885727179808397,
+      "costUsd": 0.00204,
+      "tokensIn": 210,
+      "tokensOut": 94
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is dynamic pricing strategy?",
+      "expected": "inSub",
+      "branch": "answer",
+      "answer": "Based on the passages, dynamic pricing is a strategy that involves automated price adjustments that respond to changing conditions. It aims to achieve goals such as customer satisfaction and profit maximization by closely aligning with consumer preferences. [3][4]\n\nDynamic pricing also addresses competitive pressures and consumer behavior, with price adjustments depending on market conditions. This allows businesses to respond flexibly to the marketplace through algorithmic or automated pricing changes. [2][5]",
+      "latencyMs": 3317,
+      "retrievedPassages": [
+        {
+          "text": "Both dynamic and personalized pricing strategies are used to achieve customer satisfaction.",
+          "score": 0.7245194488443443
+        },
+        {
+          "text": "Businesses adopt dynamic and personalized pricing strategies to address competitive pressures and consumer behavior.",
+          "score": 0.7225817982610148
+        },
+        {
+          "text": "Dynamic and personalized pricing strategies aim to achieve profit maximization by closely aligning with consumer preferences.",
+          "score": 0.701974659322033
+        },
+        {
+          "text": "Dynamic price adjustments aim to achieve customer satisfaction through automated pricing changes.",
+          "score": 0.6677424602408354
+        },
+        {
+          "text": "Algorithmic pricing depends on market conditions, allowing for dynamic price adjustments.",
+          "score": 0.6459305217380251
+        }
+      ],
+      "topPassageScore": 0.7245194488443443,
+      "costUsd": 0.0020280000000000003,
+      "tokensIn": 201,
+      "tokensOut": 95
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is the Black-Scholes option pricing model?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain any information about the Black-Scholes option pricing model. All five passages focus exclusively on algorithmic pricing in a general market context, covering topics like profit optimization, personalization, supply and demand, and dynamic price adjustments.\n\nI cannot answer your question about the Black-Scholes model based solely on these passages, as doing so would require me to introduce facts not found in the provided text. [1][2][3][4][5]",
+      "latencyMs": 2865,
+      "retrievedPassages": [
+        {
+          "text": "Algorithmic pricing involves optimizing profits, considering the maximum price differential customers will accept.",
+          "score": 0.3628935621974057
+        },
+        {
+          "text": "Algorithmic pricing incorporates various market conditions, personalizing prices for different customers.",
+          "score": 0.35489381439241124
+        },
+        {
+          "text": "Algorithmic pricing integrates supply and demand factors to determine optimal prices in real-time scenarios.",
+          "score": 0.346765947790397
+        },
+        {
+          "text": "Algorithmic pricing investigations guide the formulation of research questions aimed at understanding complex pricing dynamics.",
+          "score": 0.3455173337355181
+        },
+        {
+          "text": "Algorithmic pricing depends on market conditions, allowing for dynamic price adjustments.",
+          "score": 0.33919074752302736
+        }
+      ],
+      "topPassageScore": 0.3628935621974057,
+      "costUsd": 0.00219,
+      "tokensIn": 215,
+      "tokensOut": 103
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is supply chain bullwhip effect?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain information about the supply chain bullwhip effect. The passages only discuss yield management systems, dynamic price adjustments, and algorithmic pricing in relation to supply and demand — none of which directly explain or describe the bullwhip effect concept.\n\nI cannot provide an accurate answer to your question based solely on the available passages, as inventing or adding information beyond what is provided would be inappropriate.",
+      "latencyMs": 2613,
+      "retrievedPassages": [
+        {
+          "text": "Yield management systems operate on the dynamics of supply and demand to maximize revenue and efficiency.",
+          "score": 0.34940100585141975
+        },
+        {
+          "text": "Dynamic price adjustments consider fluctuations in supply and demand to ensure prices remain competitive and profitable.",
+          "score": 0.3432159495513265
+        },
+        {
+          "text": "Dynamic price adjustments utilize real-time data to reflect current supply and demand conditions accurately.",
+          "score": 0.33868896043718943
+        },
+        {
+          "text": "Algorithmic pricing generates prices, often increasing the frequency of price adjustments in stores.",
+          "score": 0.29784928911709985
+        },
+        {
+          "text": "Algorithmic pricing operates based on supply and demand factors, enhancing market efficiencies.",
+          "score": 0.29680458207081606
+        }
+      ],
+      "topPassageScore": 0.34940100585141975,
+      "costUsd": 0.0019649999999999997,
+      "tokensIn": 215,
+      "tokensOut": 88
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is mean-variance portfolio optimization?",
+      "expected": "outSub",
+      "branch": "answer",
+      "answer": "The provided passages do not contain information about mean-variance portfolio optimization. The passages only discuss algorithmic pricing, yield management, revenue optimization, and rent optimization software. I cannot answer your question based solely on the available material.",
+      "latencyMs": 2231,
+      "retrievedPassages": [
+        {
+          "text": "Algorithmic pricing involves optimizing profits, considering the maximum price differential customers will accept.",
+          "score": 0.4008729367081738
+        },
+        {
+          "text": "Yield management systems achieve revenue optimization through advanced pricing algorithms.",
+          "score": 0.33694180284941894
+        },
+        {
+          "text": "Minimal manager involvement is another level of managerial input when relying on pricing algorithms.",
+          "score": 0.33239386302491075
+        },
+        {
+          "text": "The motivation for adopting algorithmic pricing aims to produce revenue optimization through various business models.",
+          "score": 0.3310547731921868
+        },
+        {
+          "text": "Rent optimization software employs advanced algorithms that could potentially facilitate collusion among firms.",
+          "score": 0.32646831339400745
+        }
+      ],
+      "topPassageScore": 0.4008729367081738,
+      "costUsd": 0.001335,
+      "tokensIn": 205,
+      "tokensOut": 48
+    }
+  ]
+}

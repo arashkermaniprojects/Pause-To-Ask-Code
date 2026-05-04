@@ -1,0 +1,30 @@
+{
+  "source": "/home/ara/Downloads/Articles/dna_structure_watson_crick_1953.pdf",
+  "title": "Molecular Structure of Deoxyribose Nucleic Acid",
+  "formulas": [
+    {
+      "id": "bessel_function_intensity",
+      "name": "Intensity Distribution in Diffraction Pattern",
+      "latex": "I_n \\propto |J_n|^2",
+      "description": "The intensity distribution along the nth layer line is proportional to the square of the nth order Bessel function."
+    },
+    {
+      "id": "helix_repeat_distance",
+      "name": "Distance of Repeat Along Helix",
+      "latex": "d = 34 \\text{ A}",
+      "description": "The distance of a repeat unit along the helix is 34 Å."
+    },
+    {
+      "id": "base_pairing",
+      "name": "Base Pairing Rules",
+      "latex": "A \\leftrightarrow T, \\quad G \\leftrightarrow C",
+      "description": "The specific pairs of bases that can bond together are adenine with thymine and guanine with cytosine."
+    },
+    {
+      "id": "angle_between_residues",
+      "name": "Angle Between Adjacent Residues",
+      "latex": "\\theta = 36^\\circ",
+      "description": "The assumed angle between adjacent residues in the same chain is 36 degrees."
+    }
+  ]
+}

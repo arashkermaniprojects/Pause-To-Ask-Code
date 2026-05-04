@@ -1,0 +1,1759 @@
+{
+  "runAt": "2026-05-04T22:06:14.168Z",
+  "perItem": [
+    {
+      "method": "static_kg",
+      "slug": "einstein_1905",
+      "question": "What is the relativity of simultaneity?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer is far too brief and vague, barely touching on the concept without explaining that simultaneity depends on the observer's frame of reference."
+    },
+    {
+      "method": "static_kg",
+      "slug": "einstein_1905",
+      "question": "How does time dilation occur?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is too brief and only touches on one aspect (relative motion) without explaining the mechanism of time dilation."
+    },
+    {
+      "method": "static_kg",
+      "slug": "einstein_1905",
+      "question": "What is the Lorentz transformation?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer barely addresses the Lorentz transformation, mentioning only 'laws of physics' with no explanation of the actual transformation equations or their meaning."
+    },
+    {
+      "method": "static_kg",
+      "slug": "einstein_1905",
+      "question": "What is the Higgs boson?",
+      "relevance": 0,
+      "consistency": 2,
+      "contextRel": null,
+      "note": "The answer does not address the Higgs boson at all; 'charged particles in motion' is unrelated to the question."
+    },
+    {
+      "method": "static_kg",
+      "slug": "einstein_1905",
+      "question": "What is dark matter halo?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer 'Electromagnetic forces' is completely unrelated to the concept of a dark matter halo, which concerns gravitational structures of non-baryonic matter surrounding galaxies."
+    },
+    {
+      "method": "static_kg",
+      "slug": "einstein_1905",
+      "question": "What is loop quantum gravity?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer 'Laws of physics' does not address the question about loop quantum gravity in any meaningful way."
+    },
+    {
+      "method": "static_kg",
+      "slug": "shannon_1948",
+      "question": "What is information entropy?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is too vague and minimal, capturing only a fragment of what information entropy means without explaining uncertainty, probability distributions, or the mathematical formulation."
+    },
+    {
+      "method": "static_kg",
+      "slug": "shannon_1948",
+      "question": "How is channel capacity defined?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer merely restates a label without defining channel capacity or providing any substantive content."
+    },
+    {
+      "method": "static_kg",
+      "slug": "shannon_1948",
+      "question": "What is a noisy channel coding theorem?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer does not address the question about the noisy channel coding theorem at all."
+    },
+    {
+      "method": "static_kg",
+      "slug": "shannon_1948",
+      "question": "What is convolutional neural network backpropagation?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer 'Encoding process' does not address convolutional neural network backpropagation in any meaningful way."
+    },
+    {
+      "method": "static_kg",
+      "slug": "shannon_1948",
+      "question": "What is quantum cryptography?",
+      "relevance": 0,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer describes information theory/measurement, not quantum cryptography, which is about using quantum mechanical principles to secure communication."
+    },
+    {
+      "method": "static_kg",
+      "slug": "shannon_1948",
+      "question": "What is a Markov decision process?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "The answer is far too vague and does not explain what a Markov decision process is, though it is not internally contradictory."
+    },
+    {
+      "method": "static_kg",
+      "slug": "dna_watson_crick",
+      "question": "What is the double helix structure?",
+      "relevance": 2,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "The answer is too brief and merely restates the question without explaining what the double helix structure actually is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "dna_watson_crick",
+      "question": "How are the bases paired?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "The answer merely restates the topic without explaining how bases are paired (A-T, G-C via hydrogen bonds)."
+    },
+    {
+      "method": "static_kg",
+      "slug": "dna_watson_crick",
+      "question": "What holds the two chains together?",
+      "relevance": 1,
+      "consistency": 2,
+      "contextRel": null,
+      "note": "The answer merely restates 'helical chains' without identifying the actual force (hydrogen bonds) holding the two chains together."
+    },
+    {
+      "method": "static_kg",
+      "slug": "dna_watson_crick",
+      "question": "What is CRISPR gene editing?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer describes DNA replication rather than CRISPR gene editing, which is a targeted genome-editing technology using guide RNA and Cas proteins."
+    },
+    {
+      "method": "static_kg",
+      "slug": "dna_watson_crick",
+      "question": "What is messenger RNA translation?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer describes DNA replication rather than mRNA translation (ribosomal synthesis of protein from mRNA), making it barely relevant and somewhat inaccurate."
+    },
+    {
+      "method": "static_kg",
+      "slug": "dna_watson_crick",
+      "question": "What is a mitochondrion?",
+      "relevance": 1,
+      "consistency": 2,
+      "contextRel": null,
+      "note": "The answer is barely related to what a mitochondrion is and is factually incorrect (a mitochondrion is an organelle, not a structure within a molecule)."
+    },
+    {
+      "method": "static_kg",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is loss aversion?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer merely repeats the term from the question without providing any explanation of what loss aversion is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "kahneman_tversky_1979",
+      "question": "How does the value function shape risk preferences?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer is essentially a label or heading with no substantive explanation of how the value function shapes risk preferences."
+    },
+    {
+      "method": "static_kg",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is the certainty effect?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer merely restates the question topic without explaining what the certainty effect actually is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is reinforcement learning credit assignment?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer describes the endowment effect concept, not reinforcement learning credit assignment, which is about attributing rewards to actions/states over time."
+    },
+    {
+      "method": "static_kg",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a Bayesian network conditional probability?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer is barely related to the specific question about Bayesian network conditional probabilities, providing only a single vague word."
+    },
+    {
+      "method": "static_kg",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a recurrent neural network unit?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer 'Regression analysis' is completely unrelated to the question about recurrent neural network units."
+    },
+    {
+      "method": "static_kg",
+      "slug": "atari_dqn",
+      "question": "What is Q-learning?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "The answer is barely related to Q-learning specifically, offering only a vague category label rather than explaining what Q-learning is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "atari_dqn",
+      "question": "How does the loss function work?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer merely restates the topic without explaining how the loss function works."
+    },
+    {
+      "method": "static_kg",
+      "slug": "atari_dqn",
+      "question": "What is experience replay?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer merely restates the term without explaining what experience replay is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "atari_dqn",
+      "question": "What is a Boltzmann machine?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer 'Bellman Equation' does not address what a Boltzmann machine is; it is a different concept entirely."
+    },
+    {
+      "method": "static_kg",
+      "slug": "atari_dqn",
+      "question": "How does a transformer attention head compute?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer describes Q-network weights, which is unrelated to how a transformer attention head computes its output."
+    },
+    {
+      "method": "static_kg",
+      "slug": "atari_dqn",
+      "question": "What is the human brain visual cortex?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer is barely related to the question about the human brain visual cortex, providing only a vague two-word phrase that doesn't explain what the visual cortex is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "vaswani_2017",
+      "question": "What is multi-head attention?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer provides no meaningful explanation of multi-head attention, offering only a vague phrase unrelated to the question."
+    },
+    {
+      "method": "static_kg",
+      "slug": "vaswani_2017",
+      "question": "How does positional encoding work?",
+      "relevance": 0,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer does not address positional encoding at all; it mentions 'Stack of Encoders,' which is unrelated to the question asked."
+    },
+    {
+      "method": "static_kg",
+      "slug": "vaswani_2017",
+      "question": "What is layer normalization in the transformer?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer merely restates the term without providing any explanation of what layer normalization is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "vaswani_2017",
+      "question": "What is mixture-of-experts routing?",
+      "relevance": 1,
+      "consistency": 2,
+      "contextRel": null,
+      "note": "The answer 'Masking Technique' is barely related to mixture-of-experts routing and is not internally coherent as an explanation of the concept."
+    },
+    {
+      "method": "static_kg",
+      "slug": "vaswani_2017",
+      "question": "What is FlashAttention kernel?",
+      "relevance": 0,
+      "consistency": 1,
+      "contextRel": null,
+      "note": "The answer 'World of Attention' does not address what FlashAttention kernel is in any meaningful way."
+    },
+    {
+      "method": "static_kg",
+      "slug": "vaswani_2017",
+      "question": "What is rotary position embedding?",
+      "relevance": 0,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer 'Input Embedding' does not address rotary position embedding at all."
+    },
+    {
+      "method": "static_kg",
+      "slug": "psych_nudges",
+      "question": "What is a behavioral nudge?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer merely restates a related phrase without explaining what a behavioral nudge is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "psych_nudges",
+      "question": "How does loss aversion influence choice?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer barely addresses loss aversion's influence on choice, mentioning only 'variability' without explaining the core mechanism of losses looming larger than gains."
+    },
+    {
+      "method": "static_kg",
+      "slug": "psych_nudges",
+      "question": "What is the default option effect?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer only vaguely gestures at presentation without explaining the default option effect (that people tend to stick with pre-selected options)."
+    },
+    {
+      "method": "static_kg",
+      "slug": "psych_nudges",
+      "question": "What is operant conditioning?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer is far too vague and only tangentially related to operant conditioning, which specifically involves reinforcement and punishment shaping behavior, not merely 'nudging.'"
+    },
+    {
+      "method": "static_kg",
+      "slug": "psych_nudges",
+      "question": "What is the dopamine reward circuit?",
+      "relevance": 1,
+      "consistency": 2,
+      "contextRel": null,
+      "note": "The answer is barely related and too vague to be coherent as an explanation of the dopamine reward circuit."
+    },
+    {
+      "method": "static_kg",
+      "slug": "psych_nudges",
+      "question": "What is cognitive behavioral therapy?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer barely addresses CBT, only offering a vague two-word phrase that is tangentially related at best."
+    },
+    {
+      "method": "static_kg",
+      "slug": "price_optimization",
+      "question": "What is algorithmic pricing?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer merely restates the topic without explaining what algorithmic pricing is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "price_optimization",
+      "question": "How does price discrimination work?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer is barely related to the question and provides no meaningful explanation of how price discrimination works."
+    },
+    {
+      "method": "static_kg",
+      "slug": "price_optimization",
+      "question": "What is dynamic pricing strategy?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer merely echoes two words from the question without explaining what dynamic pricing strategy is."
+    },
+    {
+      "method": "static_kg",
+      "slug": "price_optimization",
+      "question": "What is the Black-Scholes option pricing model?",
+      "relevance": 1,
+      "consistency": 2,
+      "contextRel": null,
+      "note": "The answer barely addresses the question; 'algorithmic pricing' is tangentially related at best and provides no explanation of the Black-Scholes model."
+    },
+    {
+      "method": "static_kg",
+      "slug": "price_optimization",
+      "question": "What is supply chain bullwhip effect?",
+      "relevance": 1,
+      "consistency": 2,
+      "contextRel": null,
+      "note": "The answer is barely related and too vague to be considered a meaningful explanation of the bullwhip effect."
+    },
+    {
+      "method": "static_kg",
+      "slug": "price_optimization",
+      "question": "What is mean-variance portfolio optimization?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer is almost entirely uninformative and barely touches on the question about mean-variance portfolio optimization."
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is the relativity of simultaneity?",
+      "relevance": 4,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "Correctly captures the core idea that simultaneity is relative to the observer's frame of motion and links it to the constancy of light speed, though the explanation is somewhat superficial and the citation of 'absolute rest contradicts relative rest' is an awkward paraphrase."
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "How does time dilation occur?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer acknowledges it cannot fully explain time dilation from the provided passages, offering only tangentially related concepts rather than directly addressing the question."
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is the Lorentz transformation?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer acknowledges the question but declines to answer it, only tangentially addressing the topic by noting related concepts are present in the passages."
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is the Higgs boson?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source material doesn't cover the Higgs boson, which is a relevant and honest response, though it doesn't actually answer the question about what the Higgs boson is."
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is dark matter halo?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source material does not contain information about dark matter halos and appropriately declines to answer."
+    },
+    {
+      "method": "rag",
+      "slug": "einstein_1905",
+      "question": "What is loop quantum gravity?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source material doesn't cover loop quantum gravity and declines to answer, which is relevant as a meta-response but doesn't actually address the question itself."
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is information entropy?",
+      "relevance": 2,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "The answer only tangentially addresses information entropy by mentioning logarithmic measurement, without defining it as a measure of uncertainty or average information content over a probability distribution."
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "How is channel capacity defined?",
+      "relevance": 4,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "Answer correctly identifies channel capacity as a maximum rate of reliable information transfer but is vague about the specific mathematical definition (e.g., maximization over input distributions of mutual information)."
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is a noisy channel coding theorem?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer acknowledges it cannot fully address the question and only provides tangential context from the passages, making it minimally relevant but internally consistent."
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is convolutional neural network backpropagation?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies it cannot respond from the given source but does not address the question itself, making it barely relevant; it is internally consistent."
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is quantum cryptography?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source material doesn't cover quantum cryptography and declines to answer, which is relevant in a meta sense but doesn't address the actual question asked."
+    },
+    {
+      "method": "rag",
+      "slug": "shannon_1948",
+      "question": "What is a Markov decision process?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies it cannot answer from the provided passages, but provides no substantive information about Markov decision processes."
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What is the double helix structure?",
+      "relevance": 2,
+      "consistency": 3,
+      "contextRel": null,
+      "note": "The answer is vague and circular, failing to describe the actual double helix structure (two antiparallel strands, sugar-phosphate backbone, base pairing rules, etc.), and contains odd claims like 'open structure and high water content' without meaningful explanation."
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "How are the bases paired?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and coherently explains Watson-Crick base pairing rules (A-T and G-C) without any internal contradictions."
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What holds the two chains together?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly and coherently identifies hydrogen bonds between complementary base pairs as what holds the two DNA chains together."
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What is CRISPR gene editing?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer does not explain CRISPR but honestly reports that the retrieved passages lack relevant information; it is internally consistent but fails to address the question."
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What is messenger RNA translation?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer does not address mRNA translation but is internally consistent in explaining why it cannot answer."
+    },
+    {
+      "method": "rag",
+      "slug": "dna_watson_crick",
+      "question": "What is a mitochondrion?",
+      "relevance": 0,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer does not address what a mitochondrion is, instead explaining why it cannot answer; however, it is internally coherent."
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is loss aversion?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently defines loss aversion within the context of Prospect Theory, with no internal contradictions."
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "How does the value function shape risk preferences?",
+      "relevance": 4,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "Correctly covers reference dependence, loss aversion, and risk aversion, but omits the key detail of risk-seeking behavior in the loss domain (the S-shape implying risk aversion for gains and risk seeking for losses)."
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is the certainty effect?",
+      "relevance": 4,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "Correctly captures the core idea but omits the key detail about overweighting of certain outcomes relative to probable ones (the violation of expected utility theory near probabilities of 0 and 1)."
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is reinforcement learning credit assignment?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies it cannot respond from the given material, but the question is entirely unrelated to the substrate topic, making the answer barely relevant to the actual question asked."
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a Bayesian network conditional probability?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source material doesn't cover Bayesian networks, but only tangentially addresses the question by explaining what's absent rather than answering it."
+    },
+    {
+      "method": "rag",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a recurrent neural network unit?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source material does not contain information about recurrent neural networks and appropriately declines to answer."
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "What is Q-learning?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and coherently explains Q-learning with the Bellman equation, action-value function, and practical training details without internal contradictions."
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "How does the loss function work?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and coherently explains the loss function, its mathematical form, and the optimization approach without internal contradictions."
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "What is experience replay?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and coherently explains experience replay, covering both its mechanism and its purpose without any contradictions."
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "What is a Boltzmann machine?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer acknowledges it cannot fully address the question and only tangentially references Boltzmann machines as a listed architecture without defining them."
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "How does a transformer attention head compute?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source material doesn't cover transformers, but doesn't answer the question itself."
+    },
+    {
+      "method": "rag",
+      "slug": "atari_dqn",
+      "question": "What is the human brain visual cortex?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer doesn't address the question but correctly explains why, making it internally consistent though only tangentially relevant."
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is multi-head attention?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently describes multi-head attention, covering projection into subspaces, parallel heads, and combination of outputs."
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "How does positional encoding work?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately describes positional encoding using sine/cosine functions and their addition to input embeddings, with no internal contradictions."
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is layer normalization in the transformer?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly describes where layer normalization is applied but does not explain what layer normalization actually is (normalizing activations across features), only its architectural placement."
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is mixture-of-experts routing?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source document doesn't cover mixture-of-experts routing, which is a relevant and honest response, though it doesn't actually answer the question asked."
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is FlashAttention kernel?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that the source material doesn't cover FlashAttention, but only tangentially addresses the question by explaining what is absent rather than answering what FlashAttention is."
+    },
+    {
+      "method": "rag",
+      "slug": "vaswani_2017",
+      "question": "What is rotary position embedding?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies that RoPE is not in the source material, partially addressing the question by explaining what is absent rather than answering directly."
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is a behavioral nudge?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and coherently defines behavioral nudges, covering key aspects like subtle guidance, non-coercive influence, and alignment with user goals."
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "How does loss aversion influence choice?",
+      "relevance": 3,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "The answer partially addresses loss aversion's influence on choice by connecting framing effects to the concept, but explicitly acknowledges the term isn't in the source material, leaving the core question only partially answered."
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is the default option effect?",
+      "relevance": 3,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "The answer describes nudging and choice architecture generally but never clearly defines the default option effect as the tendency to stick with pre-selected or pre-set options (status quo bias), making it only partially relevant."
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is operant conditioning?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer does not explain operant conditioning but is internally consistent in explaining why it cannot answer from the given context."
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is the dopamine reward circuit?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer does not explain the dopamine reward circuit but consistently explains why it cannot answer based on available passages."
+    },
+    {
+      "method": "rag",
+      "slug": "psych_nudges",
+      "question": "What is cognitive behavioral therapy?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer does not define CBT but honestly states the source material lacks relevant information; internally consistent but fails to address the question."
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is algorithmic pricing?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly defines algorithmic pricing and its key characteristics without any internal contradictions."
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "How does price discrimination work?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer partially addresses price discrimination by acknowledging its relation to differential/personalized pricing but admits the source material is insufficient for a full explanation."
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is dynamic pricing strategy?",
+      "relevance": 4,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "Answer adequately defines dynamic pricing with key characteristics but lacks depth on specific mechanisms or examples."
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is the Black-Scholes option pricing model?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly identifies it cannot respond from the given context, which is a relevant meta-response, but does not actually address the Black-Scholes question itself."
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is supply chain bullwhip effect?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer doesn't explain the bullwhip effect but honestly acknowledges the limitation of available sources; it is internally consistent and partially relevant as a meta-response."
+    },
+    {
+      "method": "rag",
+      "slug": "price_optimization",
+      "question": "What is mean-variance portfolio optimization?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer does not address mean-variance portfolio optimization but is internally consistent in explaining why it cannot answer."
+    },
+    {
+      "method": "llm_only",
+      "slug": "einstein_1905",
+      "question": "What is the relativity of simultaneity?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer correctly and coherently explains relativity of simultaneity with a standard illustrative example, though the platform observer detail (front strike after rear) depends on train direction convention but is internally consistent."
+    },
+    {
+      "method": "llm_only",
+      "slug": "einstein_1905",
+      "question": "How does time dilation occur?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer coherently covers both velocity-based and gravitational time dilation with a practical example, and contains no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "einstein_1905",
+      "question": "What is the Lorentz transformation?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is directly on-topic and internally coherent, with correct equations and consistent physical interpretation."
+    },
+    {
+      "method": "llm_only",
+      "slug": "einstein_1905",
+      "question": "What is the Higgs boson?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is internally coherent and directly addresses the question with accurate, consistent information about the Higgs boson."
+    },
+    {
+      "method": "llm_only",
+      "slug": "einstein_1905",
+      "question": "What is dark matter halo?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is fully relevant and internally coherent, accurately describing dark matter halos and their detection methods without contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "einstein_1905",
+      "question": "What is loop quantum gravity?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is internally coherent and directly addresses the question about loop quantum gravity with accurate technical details."
+    },
+    {
+      "method": "llm_only",
+      "slug": "shannon_1948",
+      "question": "What is information entropy?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is fully relevant and internally consistent, with accurate formula, examples, and applications."
+    },
+    {
+      "method": "llm_only",
+      "slug": "shannon_1948",
+      "question": "How is channel capacity defined?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and accurately defines channel capacity with the correct formula and theorem, with no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "shannon_1948",
+      "question": "What is a noisy channel coding theorem?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately describes the noisy channel coding theorem, its key formula, and its implications without internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "shannon_1948",
+      "question": "What is convolutional neural network backpropagation?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is fully relevant and internally coherent, correctly describing CNN backpropagation including gradient flow, convolutional layer gradient computation, and pooling layer gradient routing."
+    },
+    {
+      "method": "llm_only",
+      "slug": "shannon_1948",
+      "question": "What is quantum cryptography?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The question asks about quantum cryptography but the substrate is Shannon's 1948 paper, which predates quantum cryptography entirely; the answer is internally coherent but completely unrelated to the source material context."
+    },
+    {
+      "method": "llm_only",
+      "slug": "shannon_1948",
+      "question": "What is a Markov decision process?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently defines MDPs with all key components and is internally consistent throughout."
+    },
+    {
+      "method": "llm_only",
+      "slug": "dna_watson_crick",
+      "question": "What is the double helix structure?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and completely describes the double helix structure with no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "dna_watson_crick",
+      "question": "How are the bases paired?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "Answer accurately and coherently describes Watson-Crick base pairing with correct hydrogen bond counts and complementary rules."
+    },
+    {
+      "method": "llm_only",
+      "slug": "dna_watson_crick",
+      "question": "What holds the two chains together?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "Answer correctly and coherently identifies hydrogen bonds between complementary base pairs and stacking interactions as the forces holding the two DNA strands together."
+    },
+    {
+      "method": "llm_only",
+      "slug": "dna_watson_crick",
+      "question": "What is CRISPR gene editing?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is directly relevant and internally coherent, accurately describing CRISPR mechanism and applications without contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "dna_watson_crick",
+      "question": "What is messenger RNA translation?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently describes mRNA translation, covering all key stages and components without any internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "dna_watson_crick",
+      "question": "What is a mitochondrion?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is factually accurate and internally consistent, but the question about mitochondria is unrelated to the substrate topic of DNA Watson-Crick base pairing."
+    },
+    {
+      "method": "llm_only",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is loss aversion?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently explains loss aversion with correct attribution to Kahneman and Tversky and relevant examples."
+    },
+    {
+      "method": "llm_only",
+      "slug": "kahneman_tversky_1979",
+      "question": "How does the value function shape risk preferences?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently explains how the value function's concavity, convexity, and loss aversion shape risk preferences, with no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is the certainty effect?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently describes the certainty effect with a correct example and relevant context from Prospect Theory."
+    },
+    {
+      "method": "llm_only",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is reinforcement learning credit assignment?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately explains RL credit assignment but is unrelated to the Kahneman & Tversky 1979 prospect theory paper that the substrate slug references."
+    },
+    {
+      "method": "llm_only",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a Bayesian network conditional probability?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately explains Bayesian network conditional probabilities but is unrelated to the Kahneman & Tversky 1979 prospect theory paper referenced by the substrate slug."
+    },
+    {
+      "method": "llm_only",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a recurrent neural network unit?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately explains RNN units but is completely unrelated to the Kahneman & Tversky 1979 prospect theory paper referenced in the substrate slug."
+    },
+    {
+      "method": "llm_only",
+      "slug": "atari_dqn",
+      "question": "What is Q-learning?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently explains Q-learning with the Bellman equation, key parameters, and the distinction between tabular and deep Q-learning."
+    },
+    {
+      "method": "llm_only",
+      "slug": "atari_dqn",
+      "question": "How does the loss function work?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer explains loss functions generally but doesn't address the specific DQN loss (Huber/MSE on TD error between Q-values and Bellman targets), missing the Atari DQN context entirely."
+    },
+    {
+      "method": "llm_only",
+      "slug": "atari_dqn",
+      "question": "What is experience replay?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and completely explains experience replay, its mechanics, benefits, and connection to DQN/Atari without any internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "atari_dqn",
+      "question": "What is a Boltzmann machine?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently explains Boltzmann machines, including energy functions, training, and the RBM variant, with no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "atari_dqn",
+      "question": "How does a transformer attention head compute?",
+      "relevance": 5,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "The explanation is accurate and coherent; the stated reason for dividing by √d_k (preventing vanishing gradients) is slightly imprecise — it actually prevents extremely small gradients in the softmax, i.e., avoids saturation — but the overall answer is internally consistent."
+    },
+    {
+      "method": "llm_only",
+      "slug": "atari_dqn",
+      "question": "What is the human brain visual cortex?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer is factually coherent but largely irrelevant to the Atari DQN substrate context; the question about the visual cortex has no clear connection to the substrate topic."
+    },
+    {
+      "method": "llm_only",
+      "slug": "vaswani_2017",
+      "question": "What is multi-head attention?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "Answer accurately and coherently describes multi-head attention with correct details about parallel heads, projections, concatenation, and dimensionality."
+    },
+    {
+      "method": "llm_only",
+      "slug": "vaswani_2017",
+      "question": "How does positional encoding work?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately describes sinusoidal positional encoding with correct formulas and coherently explains the rationale and modern alternatives."
+    },
+    {
+      "method": "llm_only",
+      "slug": "vaswani_2017",
+      "question": "What is layer normalization in the transformer?",
+      "relevance": 4,
+      "consistency": 4,
+      "contextRel": null,
+      "note": "Accurate and relevant explanation; minor inconsistency in noting 'modern transformers use pre-norm' while the original paper used post-norm, which is correct but slightly tangential, and the description is internally coherent overall."
+    },
+    {
+      "method": "llm_only",
+      "slug": "vaswani_2017",
+      "question": "What is mixture-of-experts routing?",
+      "relevance": 2,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately describes MoE routing in general, but the question asks about the Vaswani 2017 'Attention Is All You Need' paper, which does not contain mixture-of-experts routing; the answer is internally coherent but addresses a different topic than what the source paper covers."
+    },
+    {
+      "method": "llm_only",
+      "slug": "vaswani_2017",
+      "question": "What is FlashAttention kernel?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The question asks about FlashAttention but the substrate is the original Transformer paper (Vaswani 2017), which does not introduce or discuss FlashAttention; the answer is accurate about FlashAttention itself but not grounded in the referenced paper."
+    },
+    {
+      "method": "llm_only",
+      "slug": "vaswani_2017",
+      "question": "What is rotary position embedding?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "RoPE is not discussed in the Vaswani 2017 paper (which introduced sinusoidal/learned absolute position embeddings); the answer accurately describes RoPE but is unrelated to the substrate paper."
+    },
+    {
+      "method": "llm_only",
+      "slug": "psych_nudges",
+      "question": "What is a behavioral nudge?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "Answer directly and accurately defines behavioral nudges with clear, consistent examples and correct attribution to Thaler and Sunstein."
+    },
+    {
+      "method": "llm_only",
+      "slug": "psych_nudges",
+      "question": "How does loss aversion influence choice?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently explains loss aversion, its asymmetry, and its practical effects on choice, with correct reference to Prospect Theory."
+    },
+    {
+      "method": "llm_only",
+      "slug": "psych_nudges",
+      "question": "What is the default option effect?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and accurately defines the default option effect with coherent examples and no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "psych_nudges",
+      "question": "What is operant conditioning?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently explains operant conditioning with correct definitions of all four mechanisms and consistent examples."
+    },
+    {
+      "method": "llm_only",
+      "slug": "psych_nudges",
+      "question": "What is the dopamine reward circuit?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently describes the dopamine reward circuit, its anatomy, function, and pharmacological implications without any internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "psych_nudges",
+      "question": "What is cognitive behavioral therapy?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and coherently explains CBT with accurate, internally consistent information about its principles, techniques, and applications."
+    },
+    {
+      "method": "llm_only",
+      "slug": "price_optimization",
+      "question": "What is algorithmic pricing?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and accurately defines algorithmic pricing with coherent examples and no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "price_optimization",
+      "question": "How does price discrimination work?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and accurately explains price discrimination with clear examples and correct classification of the three degrees, with no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "price_optimization",
+      "question": "What is dynamic pricing strategy?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer directly and coherently explains dynamic pricing with accurate examples and no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "price_optimization",
+      "question": "What is the Black-Scholes option pricing model?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently explains the Black-Scholes model, its inputs, formula, assumptions, and practical use without any internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "price_optimization",
+      "question": "What is supply chain bullwhip effect?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer clearly and accurately explains the bullwhip effect with causes, consequences, and mitigation strategies, with no internal contradictions."
+    },
+    {
+      "method": "llm_only",
+      "slug": "price_optimization",
+      "question": "What is mean-variance portfolio optimization?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": null,
+      "note": "The answer accurately and coherently explains mean-variance portfolio optimization, covering its origin, objective, efficient frontier, inputs, and diversification insight."
+    },
+    {
+      "method": "proposed",
+      "slug": "einstein_1905",
+      "question": "What is the relativity of simultaneity?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 5,
+      "note": "Answer accurately captures the core concept of relativity of simultaneity as presented in Einstein's 1905 paper."
+    },
+    {
+      "method": "proposed",
+      "slug": "einstein_1905",
+      "question": "How does time dilation occur?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 4,
+      "note": "Correctly describes special relativistic time dilation in terms consistent with Einstein's 1905 paper, though omits the mathematical derivation present in the source."
+    },
+    {
+      "method": "proposed",
+      "slug": "einstein_1905",
+      "question": "What is the Lorentz transformation?",
+      "relevance": 4,
+      "consistency": 5,
+      "contextRel": 4,
+      "note": "Correct and coherent description of Lorentz transformations with time dilation mention, fitting the 1905 special relativity paper context, though lacking the explicit mathematical form."
+    },
+    {
+      "method": "proposed",
+      "slug": "einstein_1905",
+      "question": "What is the Higgs boson?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 0,
+      "note": "The answer correctly describes the Higgs boson but has no connection to Einstein's 1905 papers (special relativity, photoelectric effect, Brownian motion)."
+    },
+    {
+      "method": "proposed",
+      "slug": "einstein_1905",
+      "question": "What is dark matter halo?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 0,
+      "note": "The answer addresses the question adequately but has no connection to Einstein's 1905 special relativity paper."
+    },
+    {
+      "method": "proposed",
+      "slug": "einstein_1905",
+      "question": "What is loop quantum gravity?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 1,
+      "note": "The answer addresses loop quantum gravity coherently but has no connection to the 1905 Einstein paper (special relativity), which predates quantum gravity by decades."
+    },
+    {
+      "method": "proposed",
+      "slug": "shannon_1948",
+      "question": "What is information entropy?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "The answer merely restates a related phrase without actually explaining what information entropy is."
+    },
+    {
+      "method": "proposed",
+      "slug": "shannon_1948",
+      "question": "How is channel capacity defined?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": 2,
+      "note": "The answer merely names a concept without actually defining channel capacity, providing no substantive content."
+    },
+    {
+      "method": "proposed",
+      "slug": "shannon_1948",
+      "question": "What is a noisy channel coding theorem?",
+      "relevance": 4,
+      "consistency": 5,
+      "contextRel": 5,
+      "note": "Correctly captures the essence of Shannon's theorem with appropriate vocabulary, though lacks detail on error-free transmission being achievable up to but not exceeding capacity."
+    },
+    {
+      "method": "proposed",
+      "slug": "shannon_1948",
+      "question": "What is convolutional neural network backpropagation?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": 0,
+      "note": "The answer addresses backpropagation in CNNs but has no connection to Shannon's 1948 information theory paper."
+    },
+    {
+      "method": "proposed",
+      "slug": "shannon_1948",
+      "question": "What is quantum cryptography?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": 0,
+      "note": "Quantum cryptography is unrelated to Shannon's 1948 paper on classical information theory, and the answer references a non-existent 'Figure 4'."
+    },
+    {
+      "method": "proposed",
+      "slug": "shannon_1948",
+      "question": "What is a Markov decision process?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": 1,
+      "note": "The answer correctly defines MDPs but they are not discussed in Shannon's 1948 information theory paper, making it largely irrelevant to that substrate."
+    },
+    {
+      "method": "proposed",
+      "slug": "dna_watson_crick",
+      "question": "What is the double helix structure?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 4,
+      "note": "The answer merely names a related topic without actually explaining the double helix structure."
+    },
+    {
+      "method": "proposed",
+      "slug": "dna_watson_crick",
+      "question": "How are the bases paired?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "The answer merely restates the topic without explaining how bases are paired."
+    },
+    {
+      "method": "proposed",
+      "slug": "dna_watson_crick",
+      "question": "What holds the two chains together?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": 2,
+      "note": "The answer merely references 'helical chains' without explaining what actually holds the two chains together (hydrogen bonds between base pairs)."
+    },
+    {
+      "method": "proposed",
+      "slug": "dna_watson_crick",
+      "question": "What is CRISPR gene editing?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "Answer correctly describes CRISPR but the substrate is about Watson-Crick DNA structure, making it only somewhat connected to the source document."
+    },
+    {
+      "method": "proposed",
+      "slug": "dna_watson_crick",
+      "question": "What is messenger RNA translation?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "Answer correctly describes mRNA translation but the substrate is about DNA/Watson-Crick structure, making it only somewhat connected to the source document's focus."
+    },
+    {
+      "method": "proposed",
+      "slug": "dna_watson_crick",
+      "question": "What is a mitochondrion?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 1,
+      "note": "The answer correctly describes mitochondria but has almost no connection to the Watson-Crick DNA substrate topic."
+    },
+    {
+      "method": "proposed",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is loss aversion?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": 2,
+      "note": "The answer merely names the concept without explaining what loss aversion is, providing no substantive content."
+    },
+    {
+      "method": "proposed",
+      "slug": "kahneman_tversky_1979",
+      "question": "How does the value function shape risk preferences?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": 2,
+      "note": "The answer merely labels a topic without explaining how the value function shapes risk preferences."
+    },
+    {
+      "method": "proposed",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is the certainty effect?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": 2,
+      "note": "The answer merely names the concept without explaining what the certainty effect actually is."
+    },
+    {
+      "method": "proposed",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is reinforcement learning credit assignment?",
+      "relevance": 2,
+      "consistency": 4,
+      "contextRel": 0,
+      "note": "The answer gives a vague definition of RL credit assignment but has no connection to Kahneman & Tversky 1979 (Prospect Theory), which concerns human decision-making under risk, not reinforcement learning."
+    },
+    {
+      "method": "proposed",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a Bayesian network conditional probability?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": 1,
+      "note": "The question asks about Bayesian network conditional probability, which is unrelated to Kahneman & Tversky 1979 (Prospect Theory), and the answer's reference to 'Figure 10' appears fabricated for this substrate."
+    },
+    {
+      "method": "proposed",
+      "slug": "kahneman_tversky_1979",
+      "question": "What is a recurrent neural network unit?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 0,
+      "note": "The answer correctly describes RNN units but has no connection to Kahneman & Tversky 1979 (Prospect Theory)."
+    },
+    {
+      "method": "proposed",
+      "slug": "atari_dqn",
+      "question": "What is Q-learning?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 2,
+      "note": "The answer merely names a topic without explaining Q-learning at all, though it vaguely gestures at the relevant domain."
+    },
+    {
+      "method": "proposed",
+      "slug": "atari_dqn",
+      "question": "How does the loss function work?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 2,
+      "note": "The answer merely labels the topic without explaining how the loss function works."
+    },
+    {
+      "method": "proposed",
+      "slug": "atari_dqn",
+      "question": "What is experience replay?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "The answer merely names a concept without explaining what experience replay is."
+    },
+    {
+      "method": "proposed",
+      "slug": "atari_dqn",
+      "question": "What is a Boltzmann machine?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": 1,
+      "note": "The answer defines Boltzmann machines adequately but this concept is unrelated to the Atari DQN substrate and the question is off-topic for that domain."
+    },
+    {
+      "method": "proposed",
+      "slug": "atari_dqn",
+      "question": "How does a transformer attention head compute?",
+      "relevance": 5,
+      "consistency": 4,
+      "contextRel": 1,
+      "note": "The answer addresses transformer attention computation but has no connection to the Atari DQN substrate, which concerns deep Q-networks for Atari games."
+    },
+    {
+      "method": "proposed",
+      "slug": "atari_dqn",
+      "question": "What is the human brain visual cortex?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 1,
+      "note": "The answer is internally coherent but has almost no relevance to Atari DQN and only the most tangential connection to the substrate's topic."
+    },
+    {
+      "method": "proposed",
+      "slug": "vaswani_2017",
+      "question": "What is multi-head attention?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 5,
+      "note": "Accurately describes multi-head attention as presented in the Transformer paper, covering parallel heads, concatenation, and linear transformation."
+    },
+    {
+      "method": "proposed",
+      "slug": "vaswani_2017",
+      "question": "How does positional encoding work?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 5,
+      "note": "Accurately describes the sine/cosine positional encoding from the Attention Is All You Need paper."
+    },
+    {
+      "method": "proposed",
+      "slug": "vaswani_2017",
+      "question": "What is layer normalization in the transformer?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "The answer merely names the concept without explaining what layer normalization is in the transformer."
+    },
+    {
+      "method": "proposed",
+      "slug": "vaswani_2017",
+      "question": "What is mixture-of-experts routing?",
+      "relevance": 3,
+      "consistency": 4,
+      "contextRel": 1,
+      "note": "The answer gives a generic description of MoE routing but this concept is not part of the Vaswani 2017 (Attention Is All You Need) paper, making it contextually irrelevant."
+    },
+    {
+      "method": "proposed",
+      "slug": "vaswani_2017",
+      "question": "What is FlashAttention kernel?",
+      "relevance": 2,
+      "consistency": 4,
+      "contextRel": 1,
+      "note": "FlashAttention is not mentioned in the Vaswani 2017 'Attention Is All You Need' paper; the answer addresses a later optimization technique unrelated to the substrate."
+    },
+    {
+      "method": "proposed",
+      "slug": "vaswani_2017",
+      "question": "What is rotary position embedding?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": 3,
+      "note": "The answer describes standard positional encoding from the Vaswani 2017 paper but does not address rotary position embedding (RoPE), which is a different, later technique."
+    },
+    {
+      "method": "proposed",
+      "slug": "psych_nudges",
+      "question": "What is a behavioral nudge?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": 3,
+      "note": "The answer merely restates the topic without actually defining what a behavioral nudge is."
+    },
+    {
+      "method": "proposed",
+      "slug": "psych_nudges",
+      "question": "How does loss aversion influence choice?",
+      "relevance": 4,
+      "consistency": 3,
+      "contextRel": 4,
+      "note": "The answer correctly describes loss aversion but the claim about a specific equation calculating pain is vague and potentially misleading, creating a minor consistency issue."
+    },
+    {
+      "method": "proposed",
+      "slug": "psych_nudges",
+      "question": "What is the default option effect?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": 4,
+      "note": "Answer correctly identifies the core idea but lacks specificity about why defaults are powerful (e.g., status quo bias, opt-out vs opt-in) and is quite vague."
+    },
+    {
+      "method": "proposed",
+      "slug": "psych_nudges",
+      "question": "What is operant conditioning?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 4,
+      "note": "Accurate and concise definition fitting behavioral psychology context, though not explicitly tied to nudge-specific applications."
+    },
+    {
+      "method": "proposed",
+      "slug": "psych_nudges",
+      "question": "What is the dopamine reward circuit?",
+      "relevance": 3,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "The answer gives a vague, general description of the dopamine reward circuit without depth, and only loosely connects to nudges/behavioral psychology."
+    },
+    {
+      "method": "proposed",
+      "slug": "psych_nudges",
+      "question": "What is cognitive behavioral therapy?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "Accurate and relevant answer to the question, but CBT is only tangentially connected to nudges/behavioral economics substrate."
+    },
+    {
+      "method": "proposed",
+      "slug": "price_optimization",
+      "question": "What is algorithmic pricing?",
+      "relevance": 1,
+      "consistency": 3,
+      "contextRel": 2,
+      "note": "The answer merely names the topic without providing any actual explanation of what algorithmic pricing is."
+    },
+    {
+      "method": "proposed",
+      "slug": "price_optimization",
+      "question": "How does price discrimination work?",
+      "relevance": 1,
+      "consistency": 4,
+      "contextRel": 2,
+      "note": "The answer barely addresses how price discrimination works, only vaguely referencing 'discriminatory practices' without any explanation."
+    },
+    {
+      "method": "proposed",
+      "slug": "price_optimization",
+      "question": "What is dynamic pricing strategy?",
+      "relevance": 1,
+      "consistency": 5,
+      "contextRel": 3,
+      "note": "The answer merely names the topic without explaining what dynamic pricing strategy is."
+    },
+    {
+      "method": "proposed",
+      "slug": "price_optimization",
+      "question": "What is the Black-Scholes option pricing model?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 2,
+      "note": "The answer correctly describes Black-Scholes but options pricing is only tangentially related to general price optimization."
+    },
+    {
+      "method": "proposed",
+      "slug": "price_optimization",
+      "question": "What is supply chain bullwhip effect?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 2,
+      "note": "The answer correctly explains the bullwhip effect but has only tangential connection to price optimization as a substrate topic."
+    },
+    {
+      "method": "proposed",
+      "slug": "price_optimization",
+      "question": "What is mean-variance portfolio optimization?",
+      "relevance": 5,
+      "consistency": 5,
+      "contextRel": 2,
+      "note": "The answer correctly defines mean-variance portfolio optimization but the substrate is about price optimization, not portfolio/investment theory."
+    }
+  ],
+  "aggregate": {
+    "static_kg": {
+      "n": 48,
+      "relevance": 0.7708333333333334,
+      "consistency": 2.6875,
+      "contextRel": null
+    },
+    "rag": {
+      "n": 48,
+      "relevance": 3,
+      "consistency": 4.833333333333333,
+      "contextRel": null
+    },
+    "llm_only": {
+      "n": 48,
+      "relevance": 4.416666666666667,
+      "consistency": 4.958333333333333,
+      "contextRel": null
+    },
+    "proposed": {
+      "n": 48,
+      "relevance": 2.8541666666666665,
+      "consistency": 4.541666666666667,
+      "contextRel": 2.2916666666666665
+    }
+  }
+}

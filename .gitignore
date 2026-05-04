@@ -1,0 +1,54 @@
+# Secrets and local environment
+.env
+.env.local
+*.pem
+*.key
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Generated / regenerable runtime data
+# (TTS-regeneratable WAV files; externally-fetched Wikipedia images;
+#  editor backup files)
+data/*/audio/
+data/*/wiki/
+data/*/*.bak
+
+# Old project state
+deleted/
+runs/                     # Old run artifacts (regen via scripts/)
+
+# LaTeX build output
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper_deleted/            # Old paper drafts
+
+# Local logs and tmp
+*.log
+/tmp/
+*.tmp
+
+# Memory artifacts (per-session)
+memory/
+
+# Python
+__pycache__/
+*.pyc

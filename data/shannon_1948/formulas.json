@@ -1,0 +1,42 @@
+{
+  "source": "/home/ara/Downloads/Articles/mathematical_theory_communication_shannon_1948.pdf",
+  "title": "A Mathematical Theory of Communication",
+  "formulas": [
+    {
+      "id": "capacity_discrete_channel",
+      "name": "Capacity of a discrete channel",
+      "latex": "C = \\lim_{T \\to \\infty} \\frac{\\log N(T)}{T}",
+      "description": "This formula defines the capacity C of a discrete channel in terms of the number of allowed signals N(T) over time T."
+    },
+    {
+      "id": "channel_capacity_characteristic_equation",
+      "name": "Channel capacity from characteristic equation",
+      "latex": "C = \\log X_0",
+      "description": "This equation expresses the channel capacity C as the logarithm of the largest real solution X_0 of the characteristic equation."
+    },
+    {
+      "id": "determinant_equation_capacity",
+      "name": "Determinant equation for channel capacity",
+      "latex": "\\sum W^{-b_{ij}} \\epsilon_{ij} = 0",
+      "description": "This determinant equation relates to the calculation of channel capacity C based on allowable symbols in different states."
+    },
+    {
+      "id": "transition_probabilities",
+      "name": "Transition probabilities relationships",
+      "latex": "p(i) = \\sum p(i j) = \\sum p(j i) = \\sum p(j) p_j(i)",
+      "description": "This set of equations describes the relationships between letter frequencies and transition probabilities in a stochastic process."
+    },
+    {
+      "id": "digram_probabilities",
+      "name": "Digram probabilities",
+      "latex": "p(i j) = p(i) p_i(j)",
+      "description": "This equation defines the digram probabilities in terms of the individual letter probabilities and transition probabilities."
+    },
+    {
+      "id": "ergodic_process_condition",
+      "name": "Conditions for ergodic processes",
+      "latex": "gcd(L_1, L_2, \\ldots, L_n) = 1",
+      "description": "This condition states that for a process to be ergodic, the greatest common divisor of the lengths of all circuits in the graph must be one."
+    }
+  ]
+}

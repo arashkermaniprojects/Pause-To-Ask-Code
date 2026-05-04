@@ -1,0 +1,20 @@
+{
+  "name": "2d-interactive-paper",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extract": "node scripts/extract-watcher.mjs",
+    "wiki": "node scripts/fetch-wiki-images.mjs",
+    "filter-subs": "node scripts/filter-subtitles.mjs",
+    "align-subs": "node scripts/align-subs-to-edges.mjs",
+    "narr-images": "node scripts/fetch-narration-images.mjs",
+    "enrich": "node scripts/enrich-narration-visuals.mjs",
+    "start": "node _runtime_only/backend/server.mjs"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.9",
+    "openai": "^6.34.0",
+    "ws": "^8.18.0"
+  }
+}

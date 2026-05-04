@@ -1,0 +1,595 @@
+{
+  "runAt": "2026-05-04T22:16:30.180Z",
+  "routingAccuracy": {
+    "n": 48,
+    "strict": {
+      "correct": 39,
+      "accuracy": 0.8125
+    },
+    "lenient": {
+      "correct": 46,
+      "accuracy": 0.9583333333333334
+    }
+  },
+  "navigationPrecision": {
+    "n": 28,
+    "correct": 7,
+    "criterion": "judge_relevance>=4",
+    "precision": 0.25,
+    "perRow": [
+      {
+        "slug": "einstein_1905",
+        "q": "What is the relativity of simultaneity?",
+        "judgeRel": 5,
+        "ok": true
+      },
+      {
+        "slug": "einstein_1905",
+        "q": "How does time dilation occur?",
+        "judgeRel": 5,
+        "ok": true
+      },
+      {
+        "slug": "einstein_1905",
+        "q": "What is the Lorentz transformation?",
+        "judgeRel": 4,
+        "ok": true
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is information entropy?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "How is channel capacity defined?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is a noisy channel coding theorem?",
+        "judgeRel": 4,
+        "ok": true
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is quantum cryptography?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is a Markov decision process?",
+        "judgeRel": 3,
+        "ok": false
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "What is the double helix structure?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "How are the bases paired?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "What holds the two chains together?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is loss aversion?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "How does the value function shape risk preferences?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is the certainty effect?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is a Bayesian network conditional probability?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "What is Q-learning?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "How does the loss function work?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "What is experience replay?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is multi-head attention?",
+        "judgeRel": 5,
+        "ok": true
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "How does positional encoding work?",
+        "judgeRel": 5,
+        "ok": true
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is layer normalization in the transformer?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is FlashAttention kernel?",
+        "judgeRel": 2,
+        "ok": false
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is rotary position embedding?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "psych_nudges",
+        "q": "What is a behavioral nudge?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "psych_nudges",
+        "q": "How does loss aversion influence choice?",
+        "judgeRel": 4,
+        "ok": true
+      },
+      {
+        "slug": "price_optimization",
+        "q": "What is algorithmic pricing?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "price_optimization",
+        "q": "How does price discrimination work?",
+        "judgeRel": 1,
+        "ok": false
+      },
+      {
+        "slug": "price_optimization",
+        "q": "What is dynamic pricing strategy?",
+        "judgeRel": 1,
+        "ok": false
+      }
+    ]
+  },
+  "generationPrecision": {
+    "n": 31,
+    "pass": 25,
+    "criterion": "structural_complete AND judge_relevance>=3",
+    "precision": 0.8064516129032258,
+    "failures": [
+      {
+        "slug": "shannon_1948",
+        "q": "What is quantum cryptography?",
+        "structOk": true,
+        "judgeOk": false,
+        "visualLevel": 1,
+        "visualLayout": "paper-figure",
+        "addedNodeId": "quantum_cryptography",
+        "addedEdgeCount": 1,
+        "judgeRel": 1
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is reinforcement learning credit assignment?",
+        "structOk": true,
+        "judgeOk": false,
+        "visualLevel": 2,
+        "visualLayout": "rich-freehand",
+        "addedNodeId": "reinforcement_learning_credit_assignment",
+        "addedEdgeCount": 1,
+        "judgeRel": 2
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is a Bayesian network conditional probability?",
+        "structOk": true,
+        "judgeOk": false,
+        "visualLevel": 1,
+        "visualLayout": "paper-figure",
+        "addedNodeId": "bayesian_network_conditional_probability",
+        "addedEdgeCount": 1,
+        "judgeRel": 1
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "What is a Boltzmann machine?",
+        "structOk": true,
+        "judgeOk": false,
+        "visualLevel": 2,
+        "visualLayout": "rich-freehand",
+        "addedNodeId": "boltzmann_machine",
+        "addedEdgeCount": 1,
+        "judgeRel": 1
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "What is the human brain visual cortex?",
+        "structOk": true,
+        "judgeOk": false,
+        "visualLevel": 2,
+        "visualLayout": "rich-freehand",
+        "addedNodeId": "human_brain_visual_cortex",
+        "addedEdgeCount": 1,
+        "judgeRel": 1
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is FlashAttention kernel?",
+        "structOk": true,
+        "judgeOk": false,
+        "visualLevel": 1,
+        "visualLayout": "paper-formula",
+        "addedNodeId": "flash_attention_kernel",
+        "addedEdgeCount": 1,
+        "judgeRel": 2
+      }
+    ]
+  },
+  "anchoredCoverage": {
+    "n": 31,
+    "anchored": 31,
+    "coverage": 1,
+    "meanEdgesPerNode": 1
+  },
+  "contextRelProxy": {
+    "n": 48,
+    "meanProxy": 3.556560137901798,
+    "perRow": [
+      {
+        "slug": "einstein_1905",
+        "q": "What is the relativity of simultaneity?",
+        "meanCos": 0.3848766213937417,
+        "proxy": 3.462191553484354
+      },
+      {
+        "slug": "einstein_1905",
+        "q": "How does time dilation occur?",
+        "meanCos": 0.34314053026946334,
+        "proxy": 3.357851325673659
+      },
+      {
+        "slug": "einstein_1905",
+        "q": "What is the Lorentz transformation?",
+        "meanCos": 0.42068746805398866,
+        "proxy": 3.5517186701349717
+      },
+      {
+        "slug": "einstein_1905",
+        "q": "What is the Higgs boson?",
+        "meanCos": 0.258086292765794,
+        "proxy": 3.145215731914485
+      },
+      {
+        "slug": "einstein_1905",
+        "q": "What is dark matter halo?",
+        "meanCos": 0.2681632783077076,
+        "proxy": 3.1704081957692685
+      },
+      {
+        "slug": "einstein_1905",
+        "q": "What is loop quantum gravity?",
+        "meanCos": 0.3013147691955188,
+        "proxy": 3.2532869229887975
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is information entropy?",
+        "meanCos": 0.6607993112320986,
+        "proxy": 4.151998278080247
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "How is channel capacity defined?",
+        "meanCos": 0.5290941819804533,
+        "proxy": 3.8227354549511334
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is a noisy channel coding theorem?",
+        "meanCos": 0.44790472468893183,
+        "proxy": 3.61976181172233
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is convolutional neural network backpropagation?",
+        "meanCos": 0.21169811915376707,
+        "proxy": 3.0292452978844175
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is quantum cryptography?",
+        "meanCos": 0.3323116552306937,
+        "proxy": 3.330779138076734
+      },
+      {
+        "slug": "shannon_1948",
+        "q": "What is a Markov decision process?",
+        "meanCos": 0.2781563468373115,
+        "proxy": 3.1953908670932787
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "What is the double helix structure?",
+        "meanCos": 0.6479738647538282,
+        "proxy": 4.119934661884571
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "How are the bases paired?",
+        "meanCos": 0.6618437205884312,
+        "proxy": 4.154609301471078
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "What holds the two chains together?",
+        "meanCos": 0.6223818941231484,
+        "proxy": 4.05595473530787
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "What is CRISPR gene editing?",
+        "meanCos": 0.3457426961718717,
+        "proxy": 3.3643567404296792
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "What is messenger RNA translation?",
+        "meanCos": 0.2939964666179031,
+        "proxy": 3.234991166544758
+      },
+      {
+        "slug": "dna_watson_crick",
+        "q": "What is a mitochondrion?",
+        "meanCos": 0.2521183527700412,
+        "proxy": 3.130295881925103
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is loss aversion?",
+        "meanCos": 0.5865422059517982,
+        "proxy": 3.9663555148794956
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "How does the value function shape risk preferences?",
+        "meanCos": 0.6145417327007746,
+        "proxy": 4.036354331751937
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is the certainty effect?",
+        "meanCos": 0.5916770007644029,
+        "proxy": 3.9791925019110073
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is reinforcement learning credit assignment?",
+        "meanCos": 0.2898368293247937,
+        "proxy": 3.2245920733119844
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is a Bayesian network conditional probability?",
+        "meanCos": 0.4009084760620964,
+        "proxy": 3.5022711901552412
+      },
+      {
+        "slug": "kahneman_tversky_1979",
+        "q": "What is a recurrent neural network unit?",
+        "meanCos": 0.22995085872915116,
+        "proxy": 3.074877146822878
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "What is Q-learning?",
+        "meanCos": 0.6645127491120444,
+        "proxy": 4.161281872780111
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "How does the loss function work?",
+        "meanCos": 0.41894207472610734,
+        "proxy": 3.5473551868152686
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "What is experience replay?",
+        "meanCos": 0.5176299300060283,
+        "proxy": 3.7940748250150707
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "What is a Boltzmann machine?",
+        "meanCos": 0.31561237084378735,
+        "proxy": 3.2890309271094686
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "How does a transformer attention head compute?",
+        "meanCos": 0.2721808468945114,
+        "proxy": 3.1804521172362787
+      },
+      {
+        "slug": "atari_dqn",
+        "q": "What is the human brain visual cortex?",
+        "meanCos": 0.2631705211730305,
+        "proxy": 3.1579263029325766
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is multi-head attention?",
+        "meanCos": 0.4125636531209955,
+        "proxy": 3.531409132802489
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "How does positional encoding work?",
+        "meanCos": 0.4331009937932194,
+        "proxy": 3.5827524844830485
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is layer normalization in the transformer?",
+        "meanCos": 0.5020349728254361,
+        "proxy": 3.7550874320635903
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is mixture-of-experts routing?",
+        "meanCos": 0.3357261833876917,
+        "proxy": 3.3393154584692293
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is FlashAttention kernel?",
+        "meanCos": 0.3465952833997047,
+        "proxy": 3.366488208499262
+      },
+      {
+        "slug": "vaswani_2017",
+        "q": "What is rotary position embedding?",
+        "meanCos": 0.41018423493008116,
+        "proxy": 3.5254605873252034
+      },
+      {
+        "slug": "psych_nudges",
+        "q": "What is a behavioral nudge?",
+        "meanCos": 0.7618258153797209,
+        "proxy": 4.404564538449303
+      },
+      {
+        "slug": "psych_nudges",
+        "q": "How does loss aversion influence choice?",
+        "meanCos": 0.28107264686732847,
+        "proxy": 3.2026816171683214
+      },
+      {
+        "slug": "psych_nudges",
+        "q": "What is the default option effect?",
+        "meanCos": 0.4901970734290124,
+        "proxy": 3.725492683572531
+      },
+      {
+        "slug": "psych_nudges",
+        "q": "What is operant conditioning?",
+        "meanCos": 0.34189414803367824,
+        "proxy": 3.354735370084195
+      },
+      {
+        "slug": "psych_nudges",
+        "q": "What is the dopamine reward circuit?",
+        "meanCos": 0.3071862045021821,
+        "proxy": 3.267965511255455
+      },
+      {
+        "slug": "psych_nudges",
+        "q": "What is cognitive behavioral therapy?",
+        "meanCos": 0.3316671166830164,
+        "proxy": 3.3291677917075413
+      },
+      {
+        "slug": "price_optimization",
+        "q": "What is algorithmic pricing?",
+        "meanCos": 0.7296789718012273,
+        "proxy": 4.3241974295030685
+      },
+      {
+        "slug": "price_optimization",
+        "q": "How does price discrimination work?",
+        "meanCos": 0.485026534641686,
+        "proxy": 3.712566336604215
+      },
+      {
+        "slug": "price_optimization",
+        "q": "What is dynamic pricing strategy?",
+        "meanCos": 0.6153963986000858,
+        "proxy": 4.038490996500215
+      },
+      {
+        "slug": "price_optimization",
+        "q": "What is the Black-Scholes option pricing model?",
+        "meanCos": 0.34053185390186175,
+        "proxy": 3.3513296347546544
+      },
+      {
+        "slug": "price_optimization",
+        "q": "What is supply chain bullwhip effect?",
+        "meanCos": 0.3624771882027272,
+        "proxy": 3.406192970506818
+      },
+      {
+        "slug": "price_optimization",
+        "q": "What is mean-variance portfolio optimization?",
+        "meanCos": 0.37299948379166165,
+        "proxy": 3.4324987094791544
+      }
+    ]
+  },
+  "acceptance": {
+    "n": 31,
+    "accepted": 31,
+    "rate": 1
+  },
+  "latency": {
+    "static_kg": {
+      "n": 48,
+      "meanMs": 311,
+      "medianMs": 273,
+      "p95Ms": 581
+    },
+    "rag": {
+      "n": 48,
+      "meanMs": 3508,
+      "medianMs": 3238,
+      "p95Ms": 5612
+    },
+    "llm_only": {
+      "n": 48,
+      "meanMs": 4314,
+      "medianMs": 4301,
+      "p95Ms": 5145
+    },
+    "proposed": {
+      "n": 48,
+      "meanMs": 7200,
+      "medianMs": 7916,
+      "p95Ms": 14035
+    }
+  }
+}

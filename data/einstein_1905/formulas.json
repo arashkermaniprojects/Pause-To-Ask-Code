@@ -1,0 +1,54 @@
+{
+  "source": "/home/ara/Downloads/Articles/special_relativity_einstein_1905.pdf",
+  "title": "ON THE ELECTRODYNAMICS OF MOVING BODIES",
+  "formulas": [
+    {
+      "id": "synchronization_condition",
+      "name": "Synchronization Condition",
+      "latex": "t_B - t_A = t_{0A} - t_B",
+      "description": "Condition for synchronizing two clocks at different locations."
+    },
+    {
+      "id": "velocity_of_light",
+      "name": "Velocity of Light",
+      "latex": "\\frac{2AB}{t_{0A} - t_A} = c",
+      "description": "Defines the speed of light as a universal constant."
+    },
+    {
+      "id": "light_travel_time",
+      "name": "Light Travel Time",
+      "latex": "t_B - t_A = \\frac{r_{AB}}{c - v} \\quad \\text{and} \\quad t_{0A} - t_B = \\frac{r_{AB}}{c + v}",
+      "description": "Time intervals for light traveling between two points A and B."
+    },
+    {
+      "id": "length_contraction",
+      "name": "Length Contraction",
+      "latex": "l' = l \\sqrt{1 - \\frac{v^2}{c^2}}",
+      "description": "Describes the contraction of length of a moving rod as observed from a stationary system."
+    },
+    {
+      "id": "time_dilation",
+      "name": "Time Dilation",
+      "latex": "\\tau = t \\sqrt{1 - \\frac{v^2}{c^2}}",
+      "description": "Describes how time is perceived differently for moving clocks compared to stationary clocks."
+    },
+    {
+      "id": "transformation_equations",
+      "name": "Transformation Equations",
+      "latex": "\\tau = \\beta(t - \\frac{vx}{c^2}), \\quad \\xi = \\beta(x - vt), \\quad \\eta = y, \\quad \\zeta = z",
+      "description": "Equations relating time and space coordinates between stationary and moving systems."
+    },
+    {
+      "id": "spherical_wave_equation",
+      "name": "Spherical Wave Equation",
+      "latex": "x^2 + y^2 + z^2 = c^2 t^2",
+      "description": "Describes the propagation of a spherical wave in the stationary system."
+    },
+    {
+      "id": "maxwell_hertz_equations",
+      "name": "Maxwell-Hertz Equations",
+      "latex": "\\frac{1}{c} \\frac{\\partial X}{\\partial t} = \\frac{\\partial Y}{\\partial z} - \\frac{\\partial Z}{\\partial y}",
+      "description": "Equations governing the behavior of electric and magnetic fields in empty space."
+    }
+  ]
+}

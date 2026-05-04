@@ -1,0 +1,48 @@
+{
+  "source": "/home/ara/Downloads/1312.5602v1.pdf",
+  "title": "Playing Atari with Deep Reinforcement Learning",
+  "formulas": [
+    {
+      "id": "future_discounted_return",
+      "name": "Future Discounted Return",
+      "latex": "R_t = \\sum_{t' = t}^{T} \\gamma^{t' - t} r_{t'}",
+      "description": "Defines the future discounted return at time t."
+    },
+    {
+      "id": "optimal_action_value_function",
+      "name": "Optimal Action-Value Function",
+      "latex": "Q^*(s, a) = \\max_{\\pi} E[R_t | s_t = s, a_t = a, \\pi]",
+      "description": "Represents the maximum expected return achievable by following any strategy after seeing some sequence."
+    },
+    {
+      "id": "bellman_equation",
+      "name": "Bellman Equation",
+      "latex": "Q^*(s, a) = E_{s' \\sim E}[r + \\gamma \\max_{a'} Q^*(s', a')]",
+      "description": "Describes the relationship between the action-value function and the expected rewards."
+    },
+    {
+      "id": "q_learning_update",
+      "name": "Q-Learning Update",
+      "latex": "Q_{i+1}(s, a) = E[r + \\gamma \\max_{a'} Q_i(s', a') | s, a]",
+      "description": "Iterative update rule for estimating the action-value function."
+    },
+    {
+      "id": "loss_function",
+      "name": "Loss Function for Q-Network",
+      "latex": "L_i(\\theta_i) = E_{s,a \\sim \\rho(\\cdot)} \\left( y_i - Q(s, a; \\theta_i) \\right)^2",
+      "description": "Defines the loss function used to train the Q-network."
+    },
+    {
+      "id": "target_for_iteration",
+      "name": "Target for Iteration",
+      "latex": "y_i = E_{s' \\sim E}[r + \\gamma \\max_{a'} Q(s', a'; \\theta_{i-1}) | s, a]",
+      "description": "Represents the target value used in the loss function for the current iteration."
+    },
+    {
+      "id": "gradient_of_loss",
+      "name": "Gradient of Loss Function",
+      "latex": "\\nabla_{\\theta_i} L_i(\\theta_i) = E_{s,a \\sim \\rho(\\cdot); s' \\sim E} \\left[ r + \\gamma \\max_{a'} Q(s', a'; \\theta_{i-1}) - Q(s, a; \\theta_i) \\right] \\nabla_{\\theta_i} Q(s, a; \\theta_i)",
+      "description": "Gradient used to update the weights of the Q-network."
+    }
+  ]
+}

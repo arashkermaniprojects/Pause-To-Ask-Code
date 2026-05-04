@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "id": "wiki_reinforce_learning",
+      "node_id": "reinforce_learning",
+      "kind": "wiki_image",
+      "caption": "Reinforcement Learning",
+      "file": "wiki_reinforcement_learning_0.jpg",
+      "wiki_title": "Reinforcement learning"
+    },
+    {
+      "id": "wiki_q_network_architecture",
+      "node_id": "q_network_architecture",
+      "kind": "wiki_image",
+      "caption": "Q-Learning",
+      "file": "wiki_q_network_0.jpg",
+      "wiki_title": "Q-learning"
+    },
+    {
+      "id": "wiki_state_action_pair",
+      "node_id": "state_action_pair",
+      "kind": "wiki_image",
+      "caption": "Convolutional Neural Network",
+      "file": "wiki_convolutional_neural_network_0.jpg",
+      "wiki_title": "Convolutional neural network"
+    }
+  ]
+}

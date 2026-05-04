@@ -1,0 +1,2929 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"}}</script>
+<style id="paper-overrides">
+/* Restore original layout (paper/AUDIT.md lines 1058-1064 + memory/ui_layout.md):
+   30% top strip with graph hidden, subtitle below it, ref-panel fills the middle. */
+#canvas-container { height: 30% !important; }
+#canvas-container canvas     { display: none !important; }
+#css2d-overlay               { display: none !important; }
+#active-edge-line            { display: none !important; }
+#minimap                     { display: none !important; }
+#canvas-container .wiki-img-card { display: none !important; }
+#subtitle  { bottom: calc(70% - 100px) !important; }
+#ref-panel { bottom: 60px !important; height: calc(70% - 160px) !important; max-height: none !important;
+             opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+#ref-panel .ref-figure  { flex: 1 1 0 !important; max-height: none !important; height: 100% !important;
+                          box-sizing: border-box !important; overflow: hidden !important; }
+#ref-panel .ref-figure img { width: 100% !important; height: 100% !important;
+                             max-height: 100% !important; max-width: 100% !important;
+                             object-fit: contain !important; display: block !important; }
+#ref-panel .ref-formula { flex: 1 1 0 !important; max-height: none !important; height: 100% !important;
+                          max-width: none !important; box-sizing: border-box !important; }
+</style>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#f5f5f0;font-family:-apple-system,sans-serif;overflow:hidden}
+
+/* ─── Three.js canvas container ─── */
+#canvas-container{position:relative;width:100%;height:calc(100% - 100px);overflow:hidden}
+#canvas-container canvas{display:block}
+#css2d-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+
+/* ─── Semantic color palette ─── */
+:root{
+  --tone-arch:20,100,160;
+  --tone-math:120,50,140;
+  --tone-process:180,100,20;
+  --tone-data:30,120,50;
+  --tone-result:160,130,10;
+  --tone-attn:15,120,145;
+  --tone-default:20,100,160;
+}
+
+/* ─── Animations ─── */
+@keyframes nodePulse{0%,100%{filter:brightness(1) drop-shadow(0 0 0 transparent)}50%{filter:brightness(1.15) drop-shadow(0 0 12px rgba(255,183,77,0.4))}}
+
+/* ─── Container labels (CSS2DRenderer) ─── */
+.gcontainer-label{color:rgb(20,100,160);
+  font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;
+  background:#f5f5f0;padding:0 8px;border-radius:4px;white-space:nowrap;
+  max-width:200px;overflow:hidden;text-overflow:ellipsis;
+  transition:all 0.4s ease;pointer-events:none}
+.gcontainer-label.active{color:#c07800;font-size:16px;padding:2px 10px;
+  background:rgba(255,255,255,0.95);border:1px solid rgba(200,120,0,0.5);border-radius:6px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);max-width:none;overflow:visible}
+.gcontainer-label.sub{font-size:9px;letter-spacing:0.3px;
+  background:rgba(255,255,255,0.85);opacity:0.8;padding:0 4px}
+.gcontainer-label.neighbor{color:rgb(20,100,160);opacity:0.92}
+
+/* ─── Graph nodes (inside CSS2DObject wrappers) ─── */
+.gnode{display:flex;flex-direction:column;align-items:center;cursor:pointer;
+  transition:transform 0.4s ease,opacity 0.4s ease,filter 0.4s ease;
+  transform:scale(1.3);opacity:0.8;filter:none;pointer-events:auto}
+.gnode.hidden{transform:scale(0.72);opacity:0;filter:grayscale(1) brightness(0.35) saturate(0.1);pointer-events:none}
+.gnode.active{transform:scale(2.0);opacity:1;filter:none;z-index:100;animation:nodePulse 2s ease-in-out infinite}
+.gnode.neighbor{transform:scale(1.5);opacity:0.9;filter:none;z-index:50}
+.gnode.in-cluster{transform:scale(1.4);opacity:0.85;filter:none}
+.gnode.in-cluster .gnode-label{opacity:0.7;font-size:9px}
+.gnode.seen{transform:scale(1.3);opacity:0.6;filter:grayscale(0.3) saturate(0.7)}
+.gnode-visual{display:inline-block}
+.gnode-visual svg{display:block;max-width:72px;max-height:56px;opacity:1}
+.gnode:not(.active) .gnode-visual svg *{animation:none !important;filter:none !important}
+.gnode:not(.active) .gnode-visual svg [fill="#4FC3F7"],
+.gnode:not(.active) .gnode-visual svg [fill="#4fc3f7"],
+.gnode:not(.active) .gnode-visual svg [stroke="#4FC3F7"],
+.gnode:not(.active) .gnode-visual svg [stroke="#4fc3f7"]{fill:#1a8fc4 !important;stroke:#1a8fc4 !important}
+.gnode-label{color:#222;font-size:11px;font-weight:700;white-space:nowrap;text-shadow:none;margin-top:2px;max-width:130px;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:4px;opacity:0.9}
+.gnode.active .gnode-label{font-size:15px;color:#c07800;max-width:200px;opacity:1;
+  background:rgba(255,255,255,0.95);padding:4px 10px;border:1px solid rgba(192,120,0,0.4);border-radius:5px;
+  text-shadow:none;box-shadow:0 2px 8px rgba(0,0,0,0.12);z-index:200;position:relative;
+  margin-top:6px}
+.gnode.active .gnode-visual svg{max-width:100px;max-height:80px;opacity:1}
+
+/* ─── Edge labels (CSS2DRenderer) ─── */
+.edge-label{display:flex;align-items:center;gap:8px;pointer-events:none;
+  transform:scale(0.9);opacity:0;
+  transition:opacity 0.25s ease,transform 0.25s ease;
+  white-space:nowrap;padding:6px 10px;border-radius:999px;
+  background:rgba(255,255,255,0.95);border:1px solid rgba(20,100,160,0.4);
+  box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+.edge-label.hidden{opacity:0;transform:scale(0.9)}
+.edge-label.active{opacity:1;transform:scale(1)}
+.edge-label-icon{display:flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border-radius:50%;background:rgba(20,100,160,0.15);flex:0 0 auto}
+.edge-label-icon svg{display:block;width:100%;height:100%}
+.edge-label-text{color:#c07800;font-size:13px;font-weight:800;letter-spacing:0.02em;
+  text-shadow:none}
+
+/* ─── Tooltip ─── */
+.gnode-tooltip{position:absolute;background:rgba(255,255,255,0.95);color:#333;
+  padding:8px 12px;border-radius:8px;font-size:12px;max-width:280px;
+  border:1px solid rgba(20,100,160,0.3);pointer-events:none;z-index:250;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15);white-space:normal;
+  transform:translateY(-12px)}
+
+/* ─── Reference Panel (formulas + figures from original paper) ─── */
+#ref-panel{position:fixed;bottom:100px;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:8px 20px;max-height:150px;z-index:190;
+  background:rgba(255,255,255,0.95);border-top:1px solid rgba(0,0,0,0.08);
+  box-shadow:0 -2px 12px rgba(0,0,0,0.06);
+  opacity:0;transform:translateY(10px);
+  transition:opacity 0.35s ease,transform 0.35s ease;
+  pointer-events:none;overflow:hidden}
+#ref-panel.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+#ref-panel .ref-formula{background:rgba(120,50,140,0.05);border:1px solid rgba(120,50,140,0.2);
+  border-radius:10px;padding:6px 14px;max-width:45%;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;gap:2px}
+#ref-panel .ref-formula .ref-formula-name{font-size:10px;color:#666;
+  font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+#ref-panel .ref-formula .katex{font-size:14px}
+#ref-panel .ref-figure{max-height:130px;border-radius:8px;
+  border:1px solid rgba(20,100,160,0.2);overflow:hidden;
+  display:flex;flex-direction:column;align-items:center}
+#ref-panel .ref-figure img{max-height:110px;max-width:280px;object-fit:contain}
+#ref-panel .ref-figure .ref-fig-label{font-size:10px;color:#666;
+  font-weight:600;padding:2px 6px}
+
+/* Formula Big Overlay */
+#formula-overlay{position:fixed;top:0;left:0;right:0;bottom:60px;z-index:340;
+  background:rgba(248,245,255,0.97);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:20px;
+  opacity:0;pointer-events:none;transition:opacity 0.3s ease}
+#formula-overlay.visible{opacity:1;pointer-events:auto}
+#formula-overlay .fo-name{font-size:15px;font-weight:800;color:#7b1fa2;
+  text-transform:uppercase;letter-spacing:1.5px;opacity:0.8}
+#formula-overlay .fo-math{font-size:28px;color:#222;
+  max-width:80vw;text-align:center;overflow-x:auto}
+#formula-overlay .fo-math .katex{font-size:2.2rem}
+#formula-overlay .fo-hint{font-size:11px;color:#999;margin-top:8px}
+
+/* Q&A Diagram Overlay */
+#qa-diagram{position:fixed;top:0;left:0;right:0;bottom:60px;z-index:350;
+  background:rgba(248,248,244,0.97);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;
+  opacity:0;pointer-events:none;transition:opacity 0.3s ease}
+#qa-diagram.visible{opacity:1;pointer-events:auto}
+#qa-diagram .qa-diag-header{font-size:13px;font-weight:700;color:#1a6ea0;
+  text-transform:uppercase;letter-spacing:1px;opacity:0.8}
+#qa-diagram .qa-diag-question{font-size:17px;font-weight:600;color:#222;
+  max-width:700px;text-align:center;line-height:1.4}
+#qa-diagram .qa-diag-svg{max-width:90vw;max-height:55vh;display:flex;
+  align-items:center;justify-content:center}
+#qa-diagram .qa-diag-svg svg{max-width:100%;max-height:55vh;height:auto}
+#qa-diagram .qa-diag-hint{font-size:11px;color:#999;margin-top:4px}
+
+/* Subtitle */
+#subtitle{position:fixed;bottom:60px;left:0;right:0;background:rgba(255,255,255,0.92);color:#333;text-align:center;padding:10px 20px;font-size:15px;line-height:1.5;z-index:200;min-height:40px}
+
+/* Controls */
+#controls{height:60px;background:#e8e8e0;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 20px;border-top:1px solid #ccc;position:fixed;bottom:0;left:0;right:0;z-index:300}
+.btn{padding:6px 14px;border:1px solid #bbb;border-radius:8px;background:#ffffff;color:#333;cursor:pointer;font-size:13px}
+.btn:hover{background:#e0e0d8}
+.btn.active{background:#0288D1;border-color:#1a6ea0;color:#fff}
+#timer{color:#666;font-size:12px;min-width:80px;text-align:center}
+#progress{flex:1;height:4px;background:#ddd;border-radius:2px;cursor:pointer;max-width:400px}
+#progress-fill{height:100%;background:#1a6ea0;border-radius:2px;transition:width 0.2s}
+/* ─── Replay button ─── */
+#replay-btn{display:none;position:fixed;bottom:80px;right:20px;padding:10px 20px;
+  border:1px solid #1a6ea0;border-radius:10px;background:rgba(255,255,255,0.95);
+  color:#1a6ea0;font-size:14px;cursor:pointer;z-index:300;font-weight:600}
+#replay-btn:hover{background:#e0e0d8}
+
+/* ─── Minimap ─── */
+#minimap{position:fixed;bottom:70px;right:10px;width:150px;height:100px;
+  border:1px solid rgba(20,100,160,0.3);border-radius:6px;background:rgba(245,245,240,0.9);z-index:250}
+
+#title{position:absolute;top:6px;left:50%;transform:translateX(-50%);color:#666;font-size:12px;z-index:50}
+@keyframes va-flow { 0%,100%{transform:translateX(0)} 50%{transform:translateX(12px)} }
+@keyframes va-move { 0%{transform:translateX(-8px)} 100%{transform:translateX(8px)} }
+@keyframes va-rotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes va-spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes va-osc { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes va-bounce { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-12px)} 60%{transform:translateY(-4px)} }
+@keyframes va-shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-4px)} 40%{transform:translateX(4px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+@keyframes va-pulse { 0%,100%{filter:drop-shadow(0 0 2px rgba(255,183,77,0.3))} 50%{filter:drop-shadow(0 0 14px rgba(255,183,77,0.7))} }
+@keyframes va-glow { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.5) drop-shadow(0 0 10px rgba(79,195,247,0.6))} }
+@keyframes va-highlight { 0%{box-shadow:0 0 0 rgba(255,183,77,0)} 50%{box-shadow:0 0 20px rgba(255,183,77,0.6)} 100%{box-shadow:0 0 0 rgba(255,183,77,0)} }
+@keyframes va-flash { 0%,50%,100%{opacity:1} 25%,75%{opacity:0.3} }
+@keyframes va-grow { from{transform:scale(0.3);opacity:0} to{transform:scale(1);opacity:1} }
+@keyframes va-shrink { from{transform:scale(1);opacity:1} to{transform:scale(0.3);opacity:0} }
+@keyframes va-expand { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+@keyframes va-compress { 0%,100%{transform:scale(1)} 50%{transform:scale(0.85)} }
+@keyframes va-morph { 0%,100%{border-radius:8px;transform:scale(1)} 50%{border-radius:50%;transform:scale(1.05)} }
+@keyframes va-transform { 0%{transform:scale(1) rotate(0deg)} 25%{transform:scale(1.1) rotate(3deg)} 50%{transform:scale(0.95) rotate(-2deg)} 75%{transform:scale(1.05) rotate(1deg)} 100%{transform:scale(1) rotate(0deg)} }
+@keyframes va-compute { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes va-process { 0%,100%{border-left-color:rgba(79,195,247,0.8)} 25%{border-top-color:rgba(79,195,247,0.8)} 50%{border-right-color:rgba(79,195,247,0.8)} 75%{border-bottom-color:rgba(79,195,247,0.8)} }
+@keyframes va-propagate { 0%{clip-path:inset(0 100% 0 0)} 100%{clip-path:inset(0 0 0 0)} }
+@keyframes va-iterate { 0%{opacity:0.5;transform:translateX(-5px)} 50%{opacity:1;transform:translateX(5px)} 100%{opacity:0.5;transform:translateX(-5px)} }
+@keyframes va-split { 0%,100%{transform:scaleX(1)} 50%{transform:scaleX(1.3)} }
+@keyframes va-merge { 0%,100%{transform:scaleX(1)} 50%{transform:scaleX(0.7)} }
+@keyframes va-connect { 0%{stroke-dashoffset:30} 100%{stroke-dashoffset:0} }
+@keyframes va-fadein { from{opacity:0} to{opacity:1} }
+@keyframes va-fadeout { from{opacity:1} to{opacity:0} }
+@keyframes va-appear { 0%{transform:scale(0);opacity:0} 60%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+@keyframes va-attend { 0%,100%{transform:scale(1);filter:none} 50%{transform:scale(1.08);filter:drop-shadow(0 0 8px rgba(206,147,216,0.6))} }
+@keyframes va-focus { 0%,100%{outline:2px solid transparent;outline-offset:4px} 50%{outline:2px solid rgba(255,183,77,0.6);outline-offset:8px} }
+@keyframes va-select { 0%{box-shadow:0 0 0 0 rgba(129,199,132,0.4)} 70%{box-shadow:0 0 0 10px rgba(129,199,132,0)} 100%{box-shadow:0 0 0 0 rgba(129,199,132,0)} }
+
+/* ─── Live Q&A panel (injected by 3D-interactive) ─── */
+#qa-toggle{position:fixed;right:20px;top:20px;z-index:401;padding:9px 16px;
+  border:1px solid #1a6ea0;border-radius:22px;background:rgba(255,255,255,0.96);
+  color:#1a6ea0;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 14px rgba(0,0,0,0.12)}
+#qa-toggle:hover{background:#e0e0d8}
+#qa-toggle.hidden{display:none}
+#qa-panel{position:fixed;right:20px;top:20px;width:380px;max-height:70vh;
+  background:rgba(255,255,255,0.97);border:1px solid rgba(20,100,160,0.35);
+  border-radius:12px;padding:14px;z-index:400;box-shadow:0 12px 40px rgba(0,0,0,0.18);
+  display:flex;flex-direction:column;gap:10px;transform:translateX(420px);opacity:0;
+  transition:transform 0.35s ease,opacity 0.35s ease;font-family:inherit}
+#qa-panel.open{transform:translateX(0);opacity:1}
+#qa-panel h4{font-size:13px;color:#1a6ea0;font-weight:800;display:flex;
+  justify-content:space-between;align-items:center}
+#qa-panel h4 .qa-close{color:#666;background:none;border:0;cursor:pointer;
+  font-size:18px;padding:0 4px;line-height:1}
+#qa-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;
+  max-height:50vh;padding-right:4px;min-height:60px}
+.qa-msg{padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.45;
+  word-wrap:break-word}
+.qa-msg.user{background:rgba(20,100,160,0.12);color:#0f3e5e;align-self:flex-end;max-width:88%}
+.qa-msg.system{background:rgba(255,183,77,0.2);color:#5a2e00;align-self:flex-start;max-width:92%}
+.qa-msg.thinking{color:#888;font-style:italic;background:rgba(200,200,200,0.15)}
+.qa-msg.nav{background:rgba(120,180,120,0.18);color:#2e5f2e;font-weight:600}
+.qa-msg.delta{background:rgba(239,108,0,0.15);color:#8a3a00;font-weight:600}
+#qa-form{display:flex;gap:6px;margin-top:4px}
+#qa-input{flex:1;padding:9px 11px;border:1px solid #bbb;border-radius:8px;
+  font-size:13px;outline:none;font-family:inherit;background:#fff;color:#222}
+#qa-input:focus{border-color:#1a6ea0;box-shadow:0 0 0 2px rgba(26,110,160,0.12)}
+#qa-send{padding:9px 16px;border:0;background:#1a6ea0;color:#fff;border-radius:8px;
+  cursor:pointer;font-weight:700;font-family:inherit;font-size:13px}
+#qa-send:hover{background:#0f5a87}
+#qa-send:disabled{opacity:0.55;cursor:not-allowed}
+/* ─── Emergent (session-inserted) nodes ─── */
+.gnode.emergent .gnode-label{color:#ef6c00;background:rgba(255,243,224,0.96);
+  border:1px solid rgba(255,152,0,0.55);font-weight:800}
+.gnode.emergent.active .gnode-label{color:#d84315;border-color:rgba(216,67,21,0.75)}
+@keyframes emergentPulse{0%,100%{filter:drop-shadow(0 0 0 transparent)}
+  50%{filter:drop-shadow(0 0 16px rgba(255,152,0,0.6))}}
+.gnode.emergent.active{animation:emergentPulse 2s ease-in-out infinite}
+
+</style></head><body>
+
+<div id="canvas-container">
+  <div id="title" style="position:absolute;top:6px;left:50%;transform:translateX(-50%);color:#666;font-size:12px;z-index:300">PROSPECT THEORY: AN ANALYSIS OF DECISION UNDER RISK</div>
+  <div id="spo-sentence" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:250;text-align:center;pointer-events:none;width:90%;">
+    <div class="spo-subject" style="color:#1a8fc4;font-size:36px;font-weight:800;line-height:1.1"></div>
+    <div class="spo-object"  style="color:#c07800;font-size:36px;font-weight:800;line-height:1.1"></div>
+  </div>
+</div>
+
+<div id="ref-panel"></div>
+<div id="subtitle"></div>
+<div id="formula-overlay">
+  <div class="fo-name" id="fo-name"></div>
+  <div class="fo-math" id="fo-math"></div>
+  <div class="fo-hint">Formula from the paper</div>
+</div>
+<div id="qa-diagram">
+  <div class="qa-diag-header">Question</div>
+  <div class="qa-diag-question" id="qa-diag-question-text"></div>
+  <div class="qa-diag-svg" id="qa-diag-svg-container"></div>
+  <div class="qa-diag-hint">Narration will resume automatically</div>
+</div>
+
+<canvas id="minimap" width="150" height="100"></canvas>
+<button id="replay-btn" onclick="restart();togglePlay();">&#8635; Replay</button>
+
+<div id="controls">
+  <button class="btn active" id="btn-play" onclick="togglePlay()">&#9654; Play</button>
+  <span id="timer">0:00</span>
+  <div id="progress" onclick="seek(event)"><div id="progress-fill"></div></div>
+  <button class="btn" onclick="restart()">Restart</button>
+</div>
+
+
+<audio id="ea-0" preload="auto"></audio>
+<audio id="ea-1" preload="auto"></audio>
+<audio id="ea-2" preload="auto"></audio>
+<audio id="ea-3" preload="auto"></audio>
+<audio id="ea-4" preload="auto"></audio>
+<audio id="ea-5" preload="auto"></audio>
+<audio id="ea-6" preload="auto"></audio>
+<audio id="ea-7" preload="auto"></audio>
+<audio id="ea-8" preload="auto"></audio>
+<audio id="ea-9" preload="auto"></audio>
+<audio id="ea-10" preload="auto"></audio>
+<audio id="ea-11" preload="auto"></audio>
+<audio id="ea-12" preload="auto"></audio>
+<audio id="ea-13" preload="auto"></audio>
+<audio id="ea-14" preload="auto"></audio>
+<audio id="ea-15" preload="auto"></audio>
+<audio id="ea-16" preload="auto"></audio>
+<audio id="ea-17" preload="auto"></audio>
+<audio id="ea-18" preload="auto"></audio>
+<audio id="ea-19" preload="auto"></audio>
+<audio id="ea-20" preload="auto"></audio>
+<audio id="ea-21" preload="auto"></audio>
+<audio id="ea-22" preload="auto"></audio>
+<audio id="ea-23" preload="auto"></audio>
+<audio id="ea-24" preload="auto"></audio>
+<audio id="ea-25" preload="auto"></audio>
+<audio id="ea-26" preload="auto"></audio>
+<audio id="ea-27" preload="auto"></audio>
+<audio id="ea-28" preload="auto"></audio>
+<audio id="ea-29" preload="auto"></audio>
+<audio id="ea-30" preload="auto"></audio>
+<audio id="ea-31" preload="auto"></audio>
+<audio id="ea-32" preload="auto"></audio>
+<audio id="ea-33" preload="auto"></audio>
+<audio id="ea-34" preload="auto"></audio>
+<audio id="ea-35" preload="auto"></audio>
+<audio id="ea-36" preload="auto"></audio>
+<audio id="ea-37" preload="auto"></audio>
+<audio id="ea-38" preload="auto"></audio>
+<audio id="ea-39" preload="auto"></audio>
+<audio id="ea-40" preload="auto"></audio>
+<audio id="ea-41" preload="auto"></audio>
+<audio id="ea-42" preload="auto"></audio>
+<audio id="ea-43" preload="auto"></audio>
+<audio id="ea-44" preload="auto"></audio>
+<audio id="ea-45" preload="auto"></audio>
+<audio id="ea-46" preload="auto"></audio>
+<audio id="ea-47" preload="auto"></audio>
+<audio id="ea-48" preload="auto"></audio>
+<audio id="ea-49" preload="auto"></audio>
+<audio id="ea-50" preload="auto"></audio>
+<audio id="ea-51" preload="auto"></audio>
+<audio id="ea-52" preload="auto"></audio>
+<audio id="ea-53" preload="auto"></audio>
+<audio id="ea-54" preload="auto"></audio>
+<audio id="ea-55" preload="auto"></audio>
+<audio id="ea-56" preload="auto"></audio>
+<audio id="ea-57" preload="auto"></audio>
+<audio id="ea-58" preload="auto"></audio>
+<audio id="ea-59" preload="auto"></audio>
+<audio id="ea-60" preload="auto"></audio>
+<audio id="ea-61" preload="auto"></audio>
+<audio id="ea-62" preload="auto"></audio>
+<audio id="ea-63" preload="auto"></audio>
+<audio id="ea-64" preload="auto"></audio>
+<audio id="ea-65" preload="auto"></audio>
+<audio id="ea-66" preload="auto"></audio>
+<audio id="ea-67" preload="auto"></audio>
+<audio id="ea-68" preload="auto"></audio>
+<audio id="ea-69" preload="auto"></audio>
+<audio id="ea-70" preload="auto"></audio>
+<audio id="ea-71" preload="auto"></audio>
+<audio id="ea-72" preload="auto"></audio>
+<audio id="ea-73" preload="auto"></audio>
+<audio id="ea-74" preload="auto"></audio>
+<audio id="ea-75" preload="auto"></audio>
+<audio id="ea-76" preload="auto"></audio>
+<audio id="ea-77" preload="auto"></audio>
+<audio id="ea-78" preload="auto"></audio>
+<audio id="ea-79" preload="auto"></audio>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+var commands;
+var graphSubs;
+var duration;
+var graphNodes;
+var graphEdges;
+var clusters;
+var sceneEpisodes;
+var refFormulas;
+var refFigures;
+var precomputedHierarchy;
+var playing = false, startTime = 0, pauseOffset = 0, cmdIdx = 0, animFrame = null;
+var audio = document.getElementById('audio');
+var hasPerEdgeAudio = !!document.getElementById('ea-0');
+var curEdgeAudio = null;
+var currentEdgeIdx = -1;
+var currentCluster = -1;
+var canvasContainer = document.getElementById('canvas-container');
+var GW, GH, W, H;
+var idToNode = {};
+var graphBounds = null;
+var seenNodes = {};
+var narrationComplete = false;
+var activeTooltip = null;
+var subEdgeMap = null;
+var activeFocusNodeIds = null;
+
+// ─── Three.js objects ───
+var scene, camera, webglRenderer, css2dRenderer, controls;
+var layoutContainers = [];
+var containerMeshes = {};   // id → { group, fill, outline, labelObj, tone }
+var nodeCss2dObjects = {};  // id → CSS2DObject
+var nodeElements = {};      // id → the inner .gnode div
+var edgeLines = [];         // THREE.Line objects
+var edgeLabelObjects = [];  // CSS2DObject for edge labels
+var edgeCurves = [];        // QuadraticBezierCurve3 for particles
+var currentLOD = 2;
+var cameraTarget = null;    // { x, y, zoom } for smooth animation
+
+var CAMERA_TILT = 0.22; // radians (~12.6°) — enough to see Z-depth layers
+var OVERVIEW_DIST = 1800;
+var DETAIL_DIST = 500;
+
+function initScene() {
+  W = canvasContainer.offsetWidth || 800;
+  H = canvasContainer.offsetHeight || 600;
+
+  scene = new THREE.Scene();
+
+  // PerspectiveCamera — tilted to reveal Z-depth layers
+  camera = new THREE.PerspectiveCamera(45, W / H, 1, 10000);
+  camera.position.set(0, -OVERVIEW_DIST * Math.sin(CAMERA_TILT), OVERVIEW_DIST * Math.cos(CAMERA_TILT));
+  camera.lookAt(0, 0, 0);
+
+  // WebGL renderer for geometry
+  webglRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  webglRenderer.setSize(W, H);
+  webglRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  webglRenderer.setClearColor(new THREE.Color('#f5f5f0'), 1);
+  canvasContainer.appendChild(webglRenderer.domElement);
+
+  // CSS2D renderer for labels (preserves HTML/SVG/KaTeX)
+  css2dRenderer = new CSS2DRenderer();
+  css2dRenderer.setSize(W, H);
+  css2dRenderer.domElement.style.position = 'absolute';
+  css2dRenderer.domElement.style.top = '0';
+  css2dRenderer.domElement.style.left = '0';
+  css2dRenderer.domElement.style.pointerEvents = 'none';
+  css2dRenderer.domElement.id = 'css2d-overlay';
+  canvasContainer.appendChild(css2dRenderer.domElement);
+
+  // OrbitControls — pan + zoom + slight rotation allowed
+  controls = new OrbitControls(camera, webglRenderer.domElement);
+  controls.enableRotate = true;
+  controls.maxPolarAngle = Math.PI * 0.48; // prevent flipping under
+  controls.minPolarAngle = Math.PI * 0.15; // prevent going fully top-down
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.1;
+  controls.screenSpacePanning = true;
+  controls.minDistance = 200;
+  controls.maxDistance = 3500;
+  controls.addEventListener('change', updateLOD);
+
+  // Handle resize
+  window.addEventListener('resize', function() {
+    W = canvasContainer.offsetWidth || 800;
+    H = canvasContainer.offsetHeight || 600;
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+    webglRenderer.setSize(W, H);
+    css2dRenderer.setSize(W, H);
+  });
+}
+
+// ─── Hierarchy inference + Containment layout ───
+var hierarchy = { children: {}, parentOf: {}, roots: [], orphans: [], containerOf: {} };
+
+function buildHierarchy() {
+  // ═══ PRIMARY: Use LLM-generated hierarchy if available ═══
+  if (precomputedHierarchy && Array.isArray(precomputedHierarchy) && precomputedHierarchy.length > 0) {
+    var childMap = {};
+    var parentMap = {};
+
+    // Build a set of valid graph node IDs
+    var validIds = {};
+    for (var i = 0; i < graphNodes.length; i++) validIds[graphNodes[i].id] = true;
+
+    function walkTree(nodes, parentId) {
+      for (var i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (!node || !node.id || !validIds[node.id]) continue;
+
+        if (parentId && validIds[parentId]) {
+          parentMap[node.id] = parentId;
+          if (!childMap[parentId]) childMap[parentId] = [];
+          childMap[parentId].push(node.id);
+        }
+        if (node.children && node.children.length > 0) {
+          if (!childMap[node.id]) childMap[node.id] = [];
+          walkTree(node.children, node.id);
+        }
+      }
+    }
+    walkTree(precomputedHierarchy, null);
+
+    // Find roots
+    var roots = [];
+    for (var pid in childMap) {
+      if (!parentMap[pid] && childMap[pid].length > 0) roots.push(pid);
+    }
+
+    // Orphans: nodes not in the tree at all
+    var finalOrphans = [];
+    for (var i = 0; i < graphNodes.length; i++) {
+      var nid = graphNodes[i].id;
+      if (!parentMap[nid] && !childMap[nid]) finalOrphans.push(nid);
+    }
+
+    // containerOf: find top-level ancestor for each node
+    var containerOf = {};
+    for (var nid in parentMap) {
+      var top = nid;
+      while (parentMap[top]) top = parentMap[top];
+      containerOf[nid] = top;
+    }
+
+    hierarchy = { children: childMap, parentOf: parentMap, roots: roots, orphans: finalOrphans, containerOf: containerOf };
+    return;
+  }
+
+  // ═══ FALLBACK: Heuristic-based hierarchy (no LLM data available) ═══
+  var childMap = {};
+  var parentMap = {};
+  var degree = {};
+
+  for (var e = 0; e < graphEdges.length; e++) {
+    degree[graphEdges[e].from] = (degree[graphEdges[e].from] || 0) + 1;
+    degree[graphEdges[e].to] = (degree[graphEdges[e].to] || 0) + 1;
+  }
+
+  var idToIdx = {};
+  for (var i = 0; i < graphNodes.length; i++) idToIdx[graphNodes[i].id] = i;
+
+  // Group orphans by cluster, use highest-degree as container
+  var orphanIds = [];
+  for (var i = 0; i < graphNodes.length; i++) {
+    var nid = graphNodes[i].id;
+    if (!parentMap[nid] && !childMap[nid]) orphanIds.push(nid);
+  }
+  var clusterOrphans = {};
+  for (var i = 0; i < orphanIds.length; i++) {
+    var nid = orphanIds[i];
+    var idx = idToIdx[nid];
+    var cl = idx !== undefined ? (graphNodes[idx].cluster >= 0 ? graphNodes[idx].cluster : -1) : -1;
+    if (!clusterOrphans[cl]) clusterOrphans[cl] = [];
+    clusterOrphans[cl].push(nid);
+  }
+  for (var cl in clusterOrphans) {
+    var group = clusterOrphans[cl];
+    if (group.length < 2) continue;
+    var bestHub = null, bestDeg = 0;
+    for (var i = 0; i < group.length; i++) {
+      var d = degree[group[i]] || 0;
+      if (d > bestDeg) { bestDeg = d; bestHub = group[i]; }
+    }
+    if (bestHub && bestDeg >= 2) {
+      if (!childMap[bestHub]) childMap[bestHub] = [];
+      for (var i = 0; i < group.length; i++) {
+        if (group[i] !== bestHub && !parentMap[group[i]]) {
+          parentMap[group[i]] = bestHub;
+          childMap[bestHub].push(group[i]);
+        }
+      }
+    }
+  }
+
+  var roots = [];
+  for (var pid in childMap) {
+    if (!parentMap[pid] && childMap[pid].length > 0) roots.push(pid);
+  }
+  var finalOrphans = [];
+  for (var i = 0; i < graphNodes.length; i++) {
+    var nid = graphNodes[i].id;
+    if (!parentMap[nid] && !childMap[nid]) finalOrphans.push(nid);
+  }
+  var containerOf = {};
+  for (var nid in parentMap) {
+    var top = nid;
+    while (parentMap[top]) top = parentMap[top];
+    containerOf[nid] = top;
+  }
+  hierarchy = { children: childMap, parentOf: parentMap, roots: roots, orphans: finalOrphans, containerOf: containerOf };
+}
+
+function layoutGraph() {
+  W = canvasContainer.offsetWidth || 800;
+  H = (canvasContainer.offsetHeight || 600) - 40;
+  var N = graphNodes.length;
+  if (N === 0) return;
+
+  GW = W; GH = H;
+
+  buildHierarchy();
+
+  var idToIdx = {};
+  for (var i = 0; i < N; i++) idToIdx[graphNodes[i].id] = i;
+
+  // ── Compute container sizes ──
+  // Each root container gets space proportional to child count + 1 (for itself)
+  var containers = []; // { id, children[], size, x, y, w, h }
+  for (var r = 0; r < hierarchy.roots.length; r++) {
+    var rid = hierarchy.roots[r];
+    var kids = hierarchy.children[rid] || [];
+    // Include sub-children
+    var allKids = [];
+    var queue = [].concat(kids);
+    while (queue.length) {
+      var k = queue.shift();
+      allKids.push(k);
+      if (hierarchy.children[k]) queue = queue.concat(hierarchy.children[k]);
+    }
+    containers.push({ id: rid, children: allKids, directChildren: kids, size: allKids.length + 1 });
+  }
+
+  // Orphan container
+  if (hierarchy.orphans.length > 0) {
+    containers.push({ id: '__orphans__', children: hierarchy.orphans, directChildren: hierarchy.orphans, size: hierarchy.orphans.length, isOrphan: true });
+  }
+
+  if (containers.length === 0) {
+    // No hierarchy found — treat each cluster as a container
+    var clusterMap = {};
+    for (var i = 0; i < N; i++) {
+      var cl = graphNodes[i].cluster >= 0 ? graphNodes[i].cluster : 0;
+      if (!clusterMap[cl]) clusterMap[cl] = [];
+      clusterMap[cl].push(graphNodes[i].id);
+    }
+    for (var cl in clusterMap) {
+      var members = clusterMap[cl];
+      if (members.length === 0) continue;
+      // Use highest degree as container label
+      var bestId = members[0], bestDeg = 0;
+      for (var i = 0; i < members.length; i++) {
+        var deg = 0;
+        for (var e = 0; e < graphEdges.length; e++) {
+          if (graphEdges[e].from === members[i] || graphEdges[e].to === members[i]) deg++;
+        }
+        if (deg > bestDeg) { bestDeg = deg; bestId = members[i]; }
+      }
+      var kids = members.filter(function(m) { return m !== bestId; });
+      containers.push({ id: bestId, children: kids, directChildren: kids, size: members.length });
+    }
+  }
+
+  // Sort containers by size (biggest first for better space usage)
+  containers.sort(function(a, b) { return b.size - a.size; });
+
+  // ── Treemap layout: position containers ──
+  // Size = total VISIBLE DESCENDANTS (all leaves in the subtree)
+  function countVisibleDescendants(nodeId) {
+    var kids = hierarchy.children[nodeId];
+    if (!kids || kids.length === 0) return 1; // leaf = 1
+    var total = 0;
+    for (var k = 0; k < kids.length; k++) {
+      total += countVisibleDescendants(kids[k]);
+    }
+    return total;
+  }
+
+  for (var c = 0; c < containers.length; c++) {
+    if (containers[c].isOrphan) {
+      // Orphan container: size = number of orphan children
+      containers[c].visibleChildCount = containers[c].children.length;
+      containers[c].size = containers[c].children.length;
+    } else {
+      var totalDesc = countVisibleDescendants(containers[c].id);
+      containers[c].visibleChildCount = Math.max(1, totalDesc);
+      containers[c].size = totalDesc;
+    }
+  }
+
+  var totalSize = 0;
+  for (var c = 0; c < containers.length; c++) totalSize += containers[c].size;
+
+  var pad = 10;
+  var gap = 8;
+  var availW = GW - 2 * pad;
+  var availH = GH - 2 * pad - 10; // leave room for subtitle
+
+  // Squarified treemap: pack rectangles to minimize aspect ratios
+  function layoutRow(items, rowTotalSize, x, y, w, h, isHorizontal) {
+    var offset = 0;
+    for (var i = 0; i < items.length; i++) {
+      var frac = items[i].size / rowTotalSize;
+      if (isHorizontal) {
+        var itemW = frac * w;
+        items[i].x = x + offset; items[i].y = y;
+        items[i].w = itemW - gap; items[i].h = h - gap;
+        offset += itemW;
+      } else {
+        var itemH = frac * h;
+        items[i].x = x; items[i].y = y + offset;
+        items[i].w = w - gap; items[i].h = itemH - gap;
+        offset += itemH;
+      }
+    }
+  }
+
+  // Use squarified treemap algorithm
+  function squarify(items, x, y, w, h) {
+    if (items.length === 0) return;
+    if (items.length === 1) {
+      items[0].x = x; items[0].y = y;
+      items[0].w = w - gap; items[0].h = h - gap;
+      return;
+    }
+
+    var isHorizontal = w >= h;
+    var total = 0;
+    for (var i = 0; i < items.length; i++) total += items[i].size;
+
+    // Try different split points, pick best aspect ratio
+    var bestSplit = 1, bestWorst = Infinity;
+    for (var s = 1; s < items.length; s++) {
+      var leftSize = 0;
+      for (var i = 0; i < s; i++) leftSize += items[i].size;
+      var leftFrac = leftSize / total;
+
+      var worstAR = 0;
+      var stripSize = isHorizontal ? w * leftFrac : h * leftFrac;
+      var crossSize = isHorizontal ? h : w;
+      for (var i = 0; i < s; i++) {
+        var itemFrac = items[i].size / leftSize;
+        var itemCross = itemFrac * crossSize;
+        var ar = Math.max(stripSize / Math.max(itemCross, 1), itemCross / Math.max(stripSize, 1));
+        worstAR = Math.max(worstAR, ar);
+      }
+      if (worstAR < bestWorst) { bestWorst = worstAR; bestSplit = s; }
+    }
+
+    var leftItems = items.slice(0, bestSplit);
+    var rightItems = items.slice(bestSplit);
+    var leftSize = 0;
+    for (var i = 0; i < leftItems.length; i++) leftSize += leftItems[i].size;
+    var leftFrac = leftSize / total;
+
+    if (isHorizontal) {
+      var splitX = x + w * leftFrac;
+      layoutRow(leftItems, leftSize, x, y, w * leftFrac, h, false);
+      squarify(rightItems, splitX, y, w * (1 - leftFrac), h);
+    } else {
+      var splitY = y + h * leftFrac;
+      layoutRow(leftItems, leftSize, x, y, w, h * leftFrac, true);
+      squarify(rightItems, x, splitY, w, h * (1 - leftFrac));
+    }
+  }
+
+  // ── Order containers to minimize cross-container edge lengths ──
+  // Containers that share many edges should be adjacent in the treemap.
+  // Build a inter-container edge weight matrix, then use greedy nearest-neighbor ordering.
+  if (containers.length > 2) {
+    var contIds = {};
+    for (var c = 0; c < containers.length; c++) contIds[containers[c].id] = c;
+    // For each node, find which container it belongs to
+    var nodeToContainer = {};
+    for (var c = 0; c < containers.length; c++) {
+      var allDesc = [containers[c].id].concat(containers[c].children || []);
+      // Also include all deeper descendants
+      var queue = [].concat(containers[c].children || []);
+      while (queue.length > 0) {
+        var kid = queue.shift();
+        if (hierarchy.children[kid]) {
+          for (var k = 0; k < hierarchy.children[kid].length; k++) {
+            allDesc.push(hierarchy.children[kid][k]);
+            queue.push(hierarchy.children[kid][k]);
+          }
+        }
+      }
+      for (var d = 0; d < allDesc.length; d++) nodeToContainer[allDesc[d]] = c;
+    }
+    // Orphans belong to the orphan container
+    for (var i = 0; i < (hierarchy.orphans || []).length; i++) {
+      for (var c = 0; c < containers.length; c++) {
+        if (containers[c].isOrphan) { nodeToContainer[hierarchy.orphans[i]] = c; break; }
+      }
+    }
+
+    // Count cross-container edges
+    var edgeWeight = [];
+    for (var i = 0; i < containers.length; i++) {
+      edgeWeight[i] = [];
+      for (var j = 0; j < containers.length; j++) edgeWeight[i][j] = 0;
+    }
+    for (var e = 0; e < graphEdges.length; e++) {
+      var ci = nodeToContainer[graphEdges[e].from];
+      var cj = nodeToContainer[graphEdges[e].to];
+      if (ci !== undefined && cj !== undefined && ci !== cj) {
+        edgeWeight[ci][cj] += 1;
+        edgeWeight[cj][ci] += 1;
+      }
+    }
+
+    // Greedy nearest-neighbor ordering: start with the largest container,
+    // then always pick the most-connected unvisited container
+    var ordered = [];
+    var visited = {};
+    // Start with the largest
+    var startIdx = 0;
+    for (var c = 1; c < containers.length; c++) {
+      if (containers[c].size > containers[startIdx].size) startIdx = c;
+    }
+    ordered.push(containers[startIdx]);
+    visited[startIdx] = true;
+
+    while (ordered.length < containers.length) {
+      var last = ordered.length - 1;
+      var lastIdx = -1;
+      for (var c = 0; c < containers.length; c++) {
+        if (containers[c] === ordered[last]) { lastIdx = c; break; }
+      }
+
+      var bestNext = -1, bestWeight = -1;
+      for (var c = 0; c < containers.length; c++) {
+        if (visited[c]) continue;
+        var w = lastIdx >= 0 ? edgeWeight[lastIdx][c] : 0;
+        // Also consider connection to any already-placed container
+        for (var p = 0; p < ordered.length; p++) {
+          var pIdx = -1;
+          for (var q = 0; q < containers.length; q++) {
+            if (containers[q] === ordered[p]) { pIdx = q; break; }
+          }
+          if (pIdx >= 0) w += edgeWeight[pIdx][c] * 0.5;
+        }
+        if (w > bestWeight || (w === bestWeight && containers[c].size > (bestNext >= 0 ? containers[bestNext].size : 0))) {
+          bestWeight = w; bestNext = c;
+        }
+      }
+      if (bestNext < 0) {
+        // Pick any unvisited
+        for (var c = 0; c < containers.length; c++) {
+          if (!visited[c]) { bestNext = c; break; }
+        }
+      }
+      ordered.push(containers[bestNext]);
+      visited[bestNext] = true;
+    }
+    containers = ordered;
+  }
+
+  squarify(containers, pad, pad, availW, availH);
+
+  // ── Tier 2a: Flow-axis container placement (post-treemap topological reorder) ──
+  // Compute topological depth of each container from inter-container edges,
+  // then nudge container X positions so flow runs left→right while keeping treemap sizes.
+  if (containers.length > 2) {
+    // Rebuild nodeToContainer mapping (may already exist from ordering step, but ensure it is fresh)
+    var n2c = {};
+    for (var c = 0; c < containers.length; c++) {
+      var allD = [containers[c].id].concat(containers[c].children || []);
+      var q2 = [].concat(containers[c].children || []);
+      while (q2.length > 0) {
+        var kk = q2.shift();
+        if (hierarchy.children[kk]) {
+          for (var ki = 0; ki < hierarchy.children[kk].length; ki++) {
+            allD.push(hierarchy.children[kk][ki]);
+            q2.push(hierarchy.children[kk][ki]);
+          }
+        }
+      }
+      for (var di = 0; di < allD.length; di++) n2c[allD[di]] = c;
+    }
+    for (var oi = 0; oi < (hierarchy.orphans || []).length; oi++) {
+      for (var ci2 = 0; ci2 < containers.length; ci2++) {
+        if (containers[ci2].isOrphan) { n2c[hierarchy.orphans[oi]] = ci2; break; }
+      }
+    }
+
+    // Count directed inter-container edges (from→to implies flow)
+    var inDeg = [], outDeg = [];
+    for (var c = 0; c < containers.length; c++) { inDeg[c] = 0; outDeg[c] = 0; }
+    var interEdges = [];
+    for (var ei2 = 0; ei2 < graphEdges.length; ei2++) {
+      var sc = n2c[graphEdges[ei2].from], tc = n2c[graphEdges[ei2].to];
+      if (sc !== undefined && tc !== undefined && sc !== tc) {
+        outDeg[sc]++;
+        inDeg[tc]++;
+        interEdges.push({ from: sc, to: tc });
+      }
+    }
+
+    // BFS topological depth: sources (inDeg==0 from inter-container edges) get depth 0
+    var topoDepth = [];
+    for (var c = 0; c < containers.length; c++) topoDepth[c] = 0;
+    var bfsQueue = [];
+    for (var c = 0; c < containers.length; c++) {
+      if (inDeg[c] === 0) bfsQueue.push(c);
+    }
+    var bfsVisited = {};
+    while (bfsQueue.length > 0) {
+      var cur = bfsQueue.shift();
+      if (bfsVisited[cur]) continue;
+      bfsVisited[cur] = true;
+      for (var ie = 0; ie < interEdges.length; ie++) {
+        if (interEdges[ie].from === cur) {
+          var tgt = interEdges[ie].to;
+          topoDepth[tgt] = Math.max(topoDepth[tgt], topoDepth[cur] + 1);
+          if (!bfsVisited[tgt]) bfsQueue.push(tgt);
+        }
+      }
+    }
+
+    // Group containers into columns by depth
+    var maxDepth = 0;
+    for (var c = 0; c < containers.length; c++) maxDepth = Math.max(maxDepth, topoDepth[c]);
+
+    if (maxDepth > 0) {
+      var columns = [];
+      for (var d = 0; d <= maxDepth; d++) columns[d] = [];
+      for (var c = 0; c < containers.length; c++) columns[topoDepth[c]].push(c);
+
+      // Target X center for each column (evenly across available width)
+      var colCenters = [];
+      for (var d = 0; d <= maxDepth; d++) {
+        colCenters[d] = pad + (d + 0.5) * (availW / (maxDepth + 1));
+      }
+
+      // Nudge each container's X toward its column center (blend 40% topo, 60% treemap)
+      var blendFactor = 0.4;
+      for (var c = 0; c < containers.length; c++) {
+        if (containers[c].x === undefined) continue;
+        var currentCx = containers[c].x + containers[c].w / 2;
+        var targetCx = colCenters[topoDepth[c]];
+        var newCx = currentCx * (1 - blendFactor) + targetCx * blendFactor;
+        var newX = newCx - containers[c].w / 2;
+        // Clamp to stay within bounds
+        newX = Math.max(pad, Math.min(pad + availW - containers[c].w, newX));
+        containers[c].x = newX;
+      }
+    }
+  }
+
+  // ── Enforce minimum container dimensions based on child count ──
+  var minPerChild = 100; // minimum pixels per child (width or height)
+  var headerH = 22;
+  for (var c = 0; c < containers.length; c++) {
+    var cont = containers[c];
+    if (!cont.w) continue;
+    var nVis = cont.visibleChildCount || 1;
+    var cols = Math.max(1, Math.ceil(Math.sqrt(nVis)));
+    var rows = Math.max(1, Math.ceil(nVis / cols));
+    var neededW = cols * minPerChild + 12;
+    var neededH = rows * minPerChild + headerH + 12;
+    // Only expand, never shrink
+    if (cont.w < neededW) cont.w = neededW;
+    if (cont.h < neededH) cont.h = neededH;
+  }
+
+  // ── Position children inside containers ──
+  for (var c = 0; c < containers.length; c++) {
+    var cont = containers[c];
+    if (!cont.w || !cont.h) continue;
+
+    var headerH = 22; // space for container label
+    var childPad = 6;
+    var innerX = cont.x + childPad;
+    var innerY = cont.y + headerH;
+    var innerW = Math.max(40, cont.w - 2 * childPad);
+    var innerH = Math.max(30, cont.h - headerH - childPad);
+
+    // Position the container's own node at top-center
+    if (!cont.isOrphan && idToIdx[cont.id] !== undefined) {
+      graphNodes[idToIdx[cont.id]].x = cont.x + cont.w / 2;
+      graphNodes[idToIdx[cont.id]].y = cont.y + 10;
+      graphNodes[idToIdx[cont.id]]._isContainer = true;
+      graphNodes[idToIdx[cont.id]]._container = cont;
+    }
+
+    var kids = cont.directChildren || cont.children;
+    var nKids = kids.length;
+    if (nKids === 0) continue;
+
+    // Check for sub-containers vs leaf children
+    var subContainers = [];
+    var leafChildren = [];
+    for (var k = 0; k < kids.length; k++) {
+      if (hierarchy.children[kids[k]] && hierarchy.children[kids[k]].length > 0) {
+        subContainers.push(kids[k]);
+      } else {
+        leafChildren.push(kids[k]);
+      }
+    }
+
+    if (subContainers.length > 0) {
+      // Sub-containers get top portion
+      var subFrac = Math.min(0.65, 0.4 + subContainers.length * 0.1);
+      var subH = innerH * subFrac;
+      var subW = innerW / Math.max(subContainers.length, 1);
+
+      for (var s = 0; s < subContainers.length; s++) {
+        var subId = subContainers[s];
+        var subKids = hierarchy.children[subId] || [];
+
+        if (idToIdx[subId] !== undefined) {
+          graphNodes[idToIdx[subId]].x = innerX + s * subW + subW / 2;
+          graphNodes[idToIdx[subId]].y = innerY + 8;
+          graphNodes[idToIdx[subId]]._isContainer = true;
+          graphNodes[idToIdx[subId]]._subContainer = {
+            x: innerX + s * subW + 2,
+            y: innerY,
+            w: subW - 4,
+            h: subH - 2,
+            id: subId
+          };
+        }
+
+        // Collect ALL descendants of this sub-container (flatten 3rd level)
+        var allSubDesc = [];
+        var subQueue = [].concat(subKids);
+        while (subQueue.length > 0) {
+          var kid = subQueue.shift();
+          allSubDesc.push(kid);
+          if (hierarchy.children[kid]) {
+            subQueue = subQueue.concat(hierarchy.children[kid]);
+          }
+        }
+        // Filter to only leaf nodes (those without children) — they get rendered
+        var subLeaves = allSubDesc.filter(function(kid) {
+          return !hierarchy.children[kid] || hierarchy.children[kid].length === 0;
+        });
+
+        // Grid-position all leaves inside the sub-container area
+        // Start below the sub-container label (18px for label + 8px gap)
+        var sX = innerX + s * subW + 8;
+        var sY = innerY + 34;
+        var sW = Math.max(40, subW - 16);
+        var sH = Math.max(30, subH - 42);
+        var sMinCell = 95;
+        var sCols = Math.max(1, Math.min(subLeaves.length, Math.floor(sW / sMinCell)));
+        var sRows = Math.max(1, Math.ceil(subLeaves.length / sCols));
+
+        for (var sk = 0; sk < subLeaves.length; sk++) {
+          var idx = idToIdx[subLeaves[sk]];
+          if (idx === undefined) continue;
+          graphNodes[idx].x = sX + (sk % sCols + 0.5) * (sW / sCols);
+          graphNodes[idx].y = sY + (Math.floor(sk / sCols) + 0.5) * (sH / sRows);
+        }
+        // Mark intermediate containers as positioned (ghost them)
+        var subContainerKids = allSubDesc.filter(function(kid) {
+          return hierarchy.children[kid] && hierarchy.children[kid].length > 0;
+        });
+        for (var sc = 0; sc < subContainerKids.length; sc++) {
+          var idx = idToIdx[subContainerKids[sc]];
+          if (idx !== undefined) {
+            graphNodes[idx]._isContainer = true;
+            graphNodes[idx].x = sX + sW / 2;
+            graphNodes[idx].y = sY - 2;
+          }
+        }
+      }
+
+      // Leaf children in bottom portion
+      var leafY = innerY + subH + 4;
+      var leafH = Math.max(20, innerH - subH - 4);
+      var lCols = Math.max(1, Math.ceil(Math.sqrt(leafChildren.length * (innerW / Math.max(leafH, 1)))));
+      for (var lk = 0; lk < leafChildren.length; lk++) {
+        var idx = idToIdx[leafChildren[lk]];
+        if (idx === undefined) continue;
+        graphNodes[idx].x = innerX + (lk % lCols + 0.5) * (innerW / lCols);
+        graphNodes[idx].y = leafY + (Math.floor(lk / lCols) + 0.5) * (leafH / Math.max(1, Math.ceil(leafChildren.length / lCols)));
+      }
+    } else if (nKids >= 3) {
+      // ── Tier 2b: Center-periphery inner layout for 3+ children ──
+      // Find the node with the highest degree — place it at center
+      var bestHub2 = 0, bestDeg2 = 0;
+      for (var k = 0; k < kids.length; k++) {
+        var deg2 = 0;
+        for (var e2 = 0; e2 < graphEdges.length; e2++) {
+          if (graphEdges[e2].from === kids[k] || graphEdges[e2].to === kids[k]) deg2++;
+        }
+        if (deg2 > bestDeg2) { bestDeg2 = deg2; bestHub2 = k; }
+      }
+      // Place hub at center
+      var cx2 = innerX + innerW / 2;
+      var cy2 = innerY + innerH / 2;
+      var hubIdx2 = idToIdx[kids[bestHub2]];
+      if (hubIdx2 !== undefined) {
+        graphNodes[hubIdx2].x = cx2;
+        graphNodes[hubIdx2].y = cy2;
+      }
+      // Arrange others in ellipse around center
+      var orbitKids = [];
+      for (var k = 0; k < kids.length; k++) {
+        if (k !== bestHub2) orbitKids.push(kids[k]);
+      }
+      var rx2 = Math.max(50, (innerW - 70) / 2);
+      var ry2 = Math.max(40, (innerH - 60) / 2);
+      for (var ok = 0; ok < orbitKids.length; ok++) {
+        var angle2 = (ok / orbitKids.length) * Math.PI * 2 - Math.PI / 2;
+        var idx = idToIdx[orbitKids[ok]];
+        if (idx === undefined) continue;
+        graphNodes[idx].x = cx2 + rx2 * Math.cos(angle2);
+        graphNodes[idx].y = cy2 + ry2 * Math.sin(angle2);
+      }
+    } else {
+      // Small containers (1-2 kids): simple grid
+      var minCellW = 100, minCellH = 100;
+      var cols = Math.max(1, Math.min(nKids, Math.floor(innerW / minCellW)));
+      var rowsN = Math.max(1, Math.ceil(nKids / cols));
+      var cellW = Math.max(minCellW, innerW / cols);
+      var cellH = Math.max(minCellH, innerH / rowsN);
+
+      for (var k = 0; k < kids.length; k++) {
+        var idx = idToIdx[kids[k]];
+        if (idx === undefined) continue;
+        graphNodes[idx].x = innerX + (k % cols + 0.5) * cellW;
+        graphNodes[idx].y = innerY + (Math.floor(k / cols) + 0.5) * cellH;
+      }
+    }
+  }
+
+  // ── Final overlap resolution: spread any remaining overlapping nodes ──
+  // Only targets nodes within the same container
+  var minSep = 105; // accounts for node visual + label height below
+  for (var c = 0; c < containers.length; c++) {
+    var cont = containers[c];
+    if (!cont.w) continue;
+    var allKids = (cont.children || []).filter(function(kid) {
+      var idx = idToIdx[kid];
+      return idx !== undefined && !graphNodes[idx]._isContainer;
+    });
+    if (allKids.length < 2) continue;
+
+    for (var pass = 0; pass < 40; pass++) {
+      var moved = false;
+      for (var i = 0; i < allKids.length; i++) {
+        var ni = idToIdx[allKids[i]];
+        for (var j = i + 1; j < allKids.length; j++) {
+          var nj = idToIdx[allKids[j]];
+          var dx = graphNodes[ni].x - graphNodes[nj].x;
+          var dy = graphNodes[ni].y - graphNodes[nj].y;
+          var d = Math.sqrt(dx * dx + dy * dy) || 0.1;
+          if (d < minSep) {
+            var push = (minSep - d) / 2 + 1;
+            var px = dx === 0 ? (Math.random() - 0.5) * 20 : (dx / d) * push;
+            var py = dy === 0 ? (Math.random() - 0.5) * 20 : (dy / d) * push;
+            graphNodes[ni].x += px; graphNodes[ni].y += py;
+            graphNodes[nj].x -= px; graphNodes[nj].y -= py;
+            moved = true;
+          }
+        }
+      }
+      // Clamp to container bounds
+      for (var k = 0; k < allKids.length; k++) {
+        var idx = idToIdx[allKids[k]];
+        graphNodes[idx].x = Math.max(cont.x + 35, Math.min(cont.x + cont.w - 35, graphNodes[idx].x));
+        graphNodes[idx].y = Math.max(cont.y + 26, Math.min(cont.y + cont.h - 14, graphNodes[idx].y));
+      }
+      if (!moved) break;
+    }
+  }
+
+  // ── Compute bounds from containers (not just nodes) ──
+  var gMinX = 0, gMinY = 0, gMaxX = GW, gMaxY = GH;
+  // Use container extents for global bounds
+  for (var c = 0; c < containers.length; c++) {
+    if (containers[c].x !== undefined) {
+      gMinX = Math.min(gMinX, containers[c].x);
+      gMinY = Math.min(gMinY, containers[c].y);
+      gMaxX = Math.max(gMaxX, containers[c].x + (containers[c].w || 0) + gap);
+      gMaxY = Math.max(gMaxY, containers[c].y + (containers[c].h || 0) + gap);
+    }
+  }
+  // Also include node positions
+  for (var i = 0; i < N; i++) {
+    if (!graphNodes[i].x) graphNodes[i].x = GW / 2;
+    if (!graphNodes[i].y) graphNodes[i].y = GH / 2;
+  }
+  graphBounds = {
+    x: gMinX, y: gMinY,
+    w: gMaxX - gMinX, h: gMaxY - gMinY,
+    cx: (gMinX + gMaxX) / 2, cy: (gMinY + gMaxY) / 2
+  };
+
+  // Store containers for rendering
+  layoutContainers = containers;
+
+  // Compute cluster bounds from container positions
+  var NC = clusters.length || 0;
+  for (var ci = 0; ci < NC; ci++) {
+    var minX = GW, minY = GH, maxX = 0, maxY = 0;
+    for (var i = 0; i < N; i++) {
+      if (graphNodes[i].cluster === ci) {
+        minX = Math.min(minX, graphNodes[i].x);
+        minY = Math.min(minY, graphNodes[i].y);
+        maxX = Math.max(maxX, graphNodes[i].x);
+        maxY = Math.max(maxY, graphNodes[i].y);
+      }
+    }
+    clusters[ci].bounds = { x: minX - 60, y: minY - 60, w: (maxX - minX) + 120, h: (maxY - minY) + 120 };
+    clusters[ci].cx = (minX + maxX) / 2;
+    clusters[ci].cy = (minY + maxY) / 2;
+  }
+}
+
+function boundsForNodeIds(nodeIds) {
+  var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  var found = 0;
+  for (var i = 0; i < nodeIds.length; i++) {
+    var n = idToNode[nodeIds[i]];
+    if (!n) continue;
+    minX = Math.min(minX, n.x);
+    minY = Math.min(minY, n.y);
+    maxX = Math.max(maxX, n.x);
+    maxY = Math.max(maxY, n.y);
+    found++;
+  }
+  if (!found) return null;
+  // Include container bounds if nodes are in containers
+  for (var i = 0; i < nodeIds.length; i++) {
+    var cid = hierarchy.containerOf[nodeIds[i]] || hierarchy.parentOf[nodeIds[i]];
+    if (cid && idToNode[cid]) {
+      minX = Math.min(minX, idToNode[cid].x - 80);
+      minY = Math.min(minY, idToNode[cid].y - 40);
+      maxX = Math.max(maxX, idToNode[cid].x + 80);
+      maxY = Math.max(maxY, idToNode[cid].y + 40);
+    }
+  }
+  return {
+    x: minX - 60, y: minY - 60,
+    w: (maxX - minX) + 120, h: (maxY - minY) + 120,
+    cx: (minX + maxX) / 2, cy: (minY + maxY) / 2
+  };
+}
+
+// ─── Camera animation (PerspectiveCamera — distance-based zoom) ───
+function setCameraTarget(cx, cy, dist) {
+  dist = Math.max(200, Math.min(dist, 3500));
+  cameraTarget = {
+    tx: cx, ty: -cy, // orbit target (scene center)
+    cx: cx,
+    cy: -cy - dist * Math.sin(CAMERA_TILT),
+    cz: dist * Math.cos(CAMERA_TILT)
+  };
+}
+
+function zoomToOverview() {
+  if (!graphBounds) return;
+  var bw = Math.max(graphBounds.w, 1);
+  var bh = Math.max(graphBounds.h, 1);
+  // Compute distance to fit entire graph in view at 45° FOV
+  var fitH = bh / (2 * Math.tan(Math.PI / 8)); // half-FOV = 22.5°
+  var fitW = bw / (2 * Math.tan(Math.PI / 8) * (W / H));
+  var dist = Math.max(fitH, fitW) * 1.15;
+  dist = Math.max(800, Math.min(dist, 3000));
+  setCameraTarget(graphBounds.cx, graphBounds.cy, dist);
+}
+
+function zoomToCluster(clusterIdx) {
+  if (clusterIdx < 0 || clusterIdx >= clusters.length) { zoomToOverview(); return; }
+  var cl = clusters[clusterIdx];
+  var b = cl.bounds;
+  if (!b && cl.nodeIds && cl.nodeIds.length) {
+    b = boundsForNodeIds(cl.nodeIds);
+  }
+  if (!b) { zoomToOverview(); return; }
+  var fitH = b.h / (2 * Math.tan(Math.PI / 8));
+  var fitW = b.w / (2 * Math.tan(Math.PI / 8) * (W / H));
+  var dist = Math.max(fitH, fitW) * 1.3;
+  dist = Math.max(300, Math.min(dist, 1600));
+  setCameraTarget(b.cx, b.cy, dist);
+}
+
+function zoomToEdge(edgeIdx, focusNodeIds) {
+  var bounds = boundsForNodeIds(focusNodeIds || []);
+  if (!bounds) { zoomToOverview(); return; }
+  var fitH = bounds.h / (2 * Math.tan(Math.PI / 8));
+  var fitW = bounds.w / (2 * Math.tan(Math.PI / 8) * (W / H));
+  var dist = Math.max(fitH, fitW) * 1.05;
+  dist = Math.max(300, Math.min(dist, 1400));
+  setCameraTarget(bounds.cx, bounds.cy, dist);
+}
+
+// ─── LOD system (distance-based, aggressive declutter) ───
+function updateLOD() {
+  if (!camera) return;
+  var dist = camera.position.length(); // distance from origin
+  var newLOD;
+  if (dist > 1200) newLOD = 1;      // Overview: containers only
+  else if (dist > 550) newLOD = 2;   // Regional: containers + nodes
+  else newLOD = 3;                    // Detail: everything
+
+  if (newLOD === currentLOD) return;
+  currentLOD = newLOD;
+
+  // Nodes: hidden at LOD 1, visible at LOD 2+
+  for (var id in nodeCss2dObjects) {
+    nodeCss2dObjects[id].visible = currentLOD >= 2;
+  }
+  // Edges: hidden at LOD 1, visible at LOD 2+
+  for (var i = 0; i < edgeLines.length; i++) {
+    if (edgeLines[i]) edgeLines[i].visible = currentLOD >= 2;
+  }
+  // Edge labels: only at LOD 3
+  for (var i = 0; i < edgeLabelObjects.length; i++) {
+    if (edgeLabelObjects[i]) edgeLabelObjects[i].visible = currentLOD >= 3;
+  }
+  // Sub-container labels: hidden at LOD 1
+  for (var cid in containerMeshes) {
+    var cm = containerMeshes[cid];
+    if (cm.labelDiv.className.indexOf('sub') >= 0) {
+      cm.labelObj.visible = currentLOD >= 2;
+    }
+  }
+}
+
+// ── Edge routing: compute bezier control point to avoid obstacle nodes ──
+function routeEdge(fn, tn, allNodes) {
+  var x1 = fn.x, y1 = fn.y, x2 = tn.x, y2 = tn.y;
+  var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  var edgeLen = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1)) || 1;
+
+  // Perpendicular direction to the edge
+  var px = -(y2 - y1) / edgeLen;
+  var py = (x2 - x1) / edgeLen;
+
+  // Check each node for proximity to the straight-line edge
+  var totalOffset = 0;
+  var obstacleCount = 0;
+  var threshold = 90; // nodes closer than this to the edge line are obstacles
+
+  for (var i = 0; i < allNodes.length; i++) {
+    var n = allNodes[i];
+    if (n.id === fn.id || n.id === tn.id) continue;
+
+    // Project node onto edge line to check if it's between endpoints
+    var dx = n.x - x1, dy = n.y - y1;
+    var t = (dx * (x2 - x1) + dy * (y2 - y1)) / (edgeLen * edgeLen);
+    if (t < 0.05 || t > 0.95) continue; // node is beyond edge endpoints
+
+    // Distance from node to edge line
+    var closestX = x1 + t * (x2 - x1);
+    var closestY = y1 + t * (y2 - y1);
+    var dist = Math.sqrt((n.x - closestX) * (n.x - closestX) + (n.y - closestY) * (n.y - closestY));
+
+    if (dist < threshold) {
+      // Which side of the edge is this node? (sign of cross product)
+      var side = (n.x - x1) * py - (n.y - y1) * px;
+      // Push the curve to the OPPOSITE side
+      var pushStrength = (threshold - dist) / threshold;
+      totalOffset += (side > 0 ? -1 : 1) * pushStrength * 120;
+      obstacleCount++;
+    }
+  }
+
+  if (obstacleCount === 0) {
+    // No obstacles — use a slight curve for visual elegance
+    var offset = edgeLen * 0.05;
+    return { cx: mx + px * offset, cy: my + py * offset, straight: true };
+  }
+
+  // Average offset direction, ensure minimum curve
+  var avgOffset = totalOffset / obstacleCount;
+  if (Math.abs(avgOffset) < 60) avgOffset = (avgOffset >= 0 ? 60 : -60);
+  return { cx: mx + px * avgOffset, cy: my + py * avgOffset, straight: false };
+}
+
+// ── Tier 3a: Deterministic blob path generator ──
+function blobPath(cx, cy, w, h, seed) {
+  // Blob must FULLY CONTAIN the rectangle (cx-w/2, cy-h/2, w, h).
+  // Use noise >= 1.0 so the blob is always at least as large as the rect.
+  // Add padding so children are well inside the blob boundary.
+  var padW = w * 0.12 + 20;
+  var padH = h * 0.12 + 20;
+  var bw = w + padW;
+  var bh = h + padH;
+  var points = [];
+  var N = 10;
+  for (var i = 0; i < N; i++) {
+    var angle = (i / N) * Math.PI * 2;
+    var noise = 1.0 + 0.06 * Math.sin(seed * 7.3 + i * 2.7);
+    points.push({
+      x: cx + (bw / 2) * Math.cos(angle) * noise,
+      y: cy + (bh / 2) * Math.sin(angle) * noise
+    });
+  }
+  var d = 'M ' + points[0].x + ',' + points[0].y;
+  for (var i = 0; i < N; i++) {
+    var curr = points[i];
+    var next = points[(i + 1) % N];
+    var prev = points[(i - 1 + N) % N];
+    var nextNext = points[(i + 2) % N];
+    var cp1x = curr.x + (next.x - prev.x) / 6;
+    var cp1y = curr.y + (next.y - prev.y) / 6;
+    var cp2x = next.x - (nextNext.x - curr.x) / 6;
+    var cp2y = next.y - (nextNext.y - curr.y) / 6;
+    d += ' C ' + cp1x + ',' + cp1y + ' ' + cp2x + ',' + cp2y + ' ' + next.x + ',' + next.y;
+  }
+  d += ' Z';
+  return d;
+}
+
+// ── Tier 3c: Classify edge verb into visual type ──
+function classifyEdgeType(verb) {
+  if (!verb) return 'relates';
+  var v = verb.toLowerCase();
+  if (/(contains?|part.?of|includes?|has|compris)/.test(v)) return 'contains';
+  if (/(produces?|generates?|feeds?|creates?|outputs?|yields?|emits?|returns?)/.test(v)) return 'produces';
+  if (/(uses?|employs?|utiliz|appli|leverag|takes?|requires?|depends?|needs?|accepts?)/.test(v)) return 'uses';
+  return 'relates';
+}
+
+// ── Tier 3a: Tone color map for blob fills ──
+var toneColorMap = {
+  attention: '15,120,145',
+  architecture: '20,100,160',
+  math: '120,50,140',
+  process: '180,100,20',
+  data: '30,120,50',
+  result: '160,130,10',
+  orphan: '80,80,90'
+};
+
+// ── Classify containers by semantic role for shape/color ──
+function classifyKind(label, id) {
+  var s = ((label || '') + ' ' + (id || '')).toLowerCase();
+  if (/(attention|self.?att|multi.?head|cross.?att|focus|query|key|value|head)/.test(s)) return 'attention';
+  if (/(transform|encoder|decoder|layer|stack|block|architect|network|model|module|embed|position)/.test(s)) return 'architecture';
+  if (/(formula|equation|math|softmax|sqrt|matrix|vector|dot.?product|variance|norm|scale)/.test(s)) return 'math';
+  if (/(train|optim|loss|gradient|learn|dropout|step|batch|regulariz|sequence)/.test(s)) return 'process';
+  if (/(input|output|data|token|vocab|embed|represent|encoding|vector)/.test(s)) return 'data';
+  if (/(bleu|score|result|performance|benchmark|translat|accuracy|perplexity|compar)/.test(s)) return 'result';
+  return 'architecture';
+}
+
+// ── Create THREE.Shape from blob points ──
+function blobShape(cx, cy, w, h, seed) {
+  // Cap padding so large containers don't become enormous blobs
+  var padW = Math.min(w * 0.12 + 20, 60);
+  var padH = Math.min(h * 0.12 + 20, 60);
+  var bw = w + padW;
+  var bh = h + padH;
+  var pts = [];
+  var N = 10;
+  for (var i = 0; i < N; i++) {
+    var angle = (i / N) * Math.PI * 2;
+    var noise = 1.0 + 0.06 * Math.sin(seed * 7.3 + i * 2.7);
+    pts.push({
+      x: cx + (bw / 2) * Math.cos(angle) * noise,
+      y: -(cy + (bh / 2) * Math.sin(angle) * noise)
+    });
+  }
+  var shape = new THREE.Shape();
+  shape.moveTo(pts[0].x, pts[0].y);
+  for (var i = 0; i < N; i++) {
+    var curr = pts[i];
+    var next = pts[(i + 1) % N];
+    var prev = pts[(i - 1 + N) % N];
+    var nextNext = pts[(i + 2) % N];
+    var cp1x = curr.x + (next.x - prev.x) / 6;
+    var cp1y = curr.y + (next.y - prev.y) / 6;
+    var cp2x = next.x - (nextNext.x - curr.x) / 6;
+    var cp2y = next.y - (nextNext.y - curr.y) / 6;
+    shape.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, next.x, next.y);
+  }
+  return shape;
+}
+
+function renderGraph() {
+  idToNode = {};
+  for (var i = 0; i < graphNodes.length; i++) idToNode[graphNodes[i].id] = graphNodes[i];
+
+  // ── Render containers as Three.js blob meshes ──
+  var containers = layoutContainers || [];
+  for (var c = 0; c < containers.length; c++) {
+    var cont = containers[c];
+    var kind = cont.isOrphan ? 'orphan' : classifyKind(idToNode[cont.id] ? idToNode[cont.id].label : '', cont.id);
+    var blobTone = toneColorMap[kind] || toneColorMap.architecture;
+    var toneParts = blobTone.split(',').map(Number);
+    var toneColor = new THREE.Color(toneParts[0]/255, toneParts[1]/255, toneParts[2]/255);
+
+    // Compute bounding box from child positions
+    var bMinX = cont.x, bMinY = cont.y, bMaxX = cont.x + cont.w, bMaxY = cont.y + cont.h;
+    var allDesc = (cont.children || []);
+    for (var di = 0; di < allDesc.length; di++) {
+      var dn = idToNode[allDesc[di]];
+      if (dn) {
+        bMinX = Math.min(bMinX, dn.x - 50);
+        bMinY = Math.min(bMinY, dn.y - 45);
+        bMaxX = Math.max(bMaxX, dn.x + 50);
+        bMaxY = Math.max(bMaxY, dn.y + 55);
+      }
+    }
+    var bCx = (bMinX + bMaxX) / 2;
+    var bCy = (bMinY + bMaxY) / 2;
+    var bW = bMaxX - bMinX;
+    var bH = bMaxY - bMinY;
+
+    var blobSeed = 0;
+    for (var si = 0; si < cont.id.length; si++) blobSeed += cont.id.charCodeAt(si);
+
+    var shape = blobShape(bCx, bCy, bW, bH, blobSeed);
+    var group = new THREE.Group();
+
+    // Fill mesh — scale opacity down for large containers so they don't dominate
+    var blobArea = bW * bH;
+    var fillOpacity = blobArea > 200000 ? 0.06 : blobArea > 80000 ? 0.09 : 0.14;
+    var fillGeo = new THREE.ShapeGeometry(shape);
+    var fillMat = new THREE.MeshBasicMaterial({
+      color: toneColor, transparent: true, opacity: fillOpacity, side: THREE.DoubleSide, depthWrite: false
+    });
+    var fillMesh = new THREE.Mesh(fillGeo, fillMat);
+    fillMesh.position.z = 0; // container layer — ground plane
+    group.add(fillMesh);
+
+    // Outline
+    var outlinePts = shape.getPoints(50);
+    var outlineVecs = [];
+    for (var pi = 0; pi < outlinePts.length; pi++) {
+      outlineVecs.push(new THREE.Vector3(outlinePts[pi].x, outlinePts[pi].y, 0));
+    }
+    if (outlineVecs.length > 0) outlineVecs.push(outlineVecs[0].clone());
+    var outlineGeo = new THREE.BufferGeometry().setFromPoints(outlineVecs);
+    var outlineMat = new THREE.LineBasicMaterial({
+      color: toneColor, transparent: true, opacity: 0.5
+    });
+    var outline = new THREE.Line(outlineGeo, outlineMat);
+    group.add(outline);
+
+    // Container label as CSS2DObject
+    var node = idToNode[cont.id];
+    var labelText = cont.isOrphan ? 'Other Concepts' : (node ? (node.label || cont.id) : cont.id);
+    var lblDiv = document.createElement('div');
+    lblDiv.className = 'gcontainer-label';
+    lblDiv.textContent = labelText;
+    lblDiv.setAttribute('data-cont-id', cont.id);
+    var lblObj = new CSS2DObject(lblDiv);
+    lblObj.position.set(bCx, -(bMinY - 10), 10);
+    group.add(lblObj);
+
+    scene.add(group);
+    containerMeshes[cont.id] = { group: group, fill: fillMesh, outline: outline, labelObj: lblObj, labelDiv: lblDiv, tone: toneColor, kind: kind, restOpacity: fillOpacity };
+
+    // Sub-containers
+    for (var k = 0; k < (cont.directChildren || []).length; k++) {
+      var kid = cont.directChildren[k];
+      var kidNode = idToNode[kid];
+      if (kidNode && kidNode._subContainer) {
+        var sc = kidNode._subContainer;
+        var subKind = classifyKind(kidNode.label, kid);
+        var subToneStr = toneColorMap[subKind] || toneColorMap.architecture;
+        var subParts = subToneStr.split(',').map(Number);
+        var subColor = new THREE.Color(subParts[0]/255, subParts[1]/255, subParts[2]/255);
+
+        var subSeed = 0;
+        for (var si2 = 0; si2 < sc.id.length; si2++) subSeed += sc.id.charCodeAt(si2);
+        var subShape = blobShape(sc.x + sc.w / 2, sc.y + sc.h / 2, sc.w, sc.h, subSeed);
+        var subGroup = new THREE.Group();
+
+        var subFillGeo = new THREE.ShapeGeometry(subShape);
+        var subFillMat = new THREE.MeshBasicMaterial({
+          color: subColor, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false
+        });
+        var subFill = new THREE.Mesh(subFillGeo, subFillMat);
+        subFill.position.z = 30; // sub-containers float above main containers
+        subGroup.add(subFill);
+
+        var subOutPts = subShape.getPoints(50);
+        var subOutVecs = [];
+        for (var spi = 0; spi < subOutPts.length; spi++) subOutVecs.push(new THREE.Vector3(subOutPts[spi].x, subOutPts[spi].y, 30));
+        if (subOutVecs.length > 0) subOutVecs.push(subOutVecs[0].clone());
+        var subOutGeo = new THREE.BufferGeometry().setFromPoints(subOutVecs);
+        var subOutMat = new THREE.LineBasicMaterial({ color: subColor, transparent: true, opacity: 0.4 });
+        var subOut = new THREE.Line(subOutGeo, subOutMat);
+        subGroup.add(subOut);
+
+        var subLblDiv = document.createElement('div');
+        subLblDiv.className = 'gcontainer-label sub';
+        subLblDiv.textContent = kidNode.label || kid;
+        subLblDiv.setAttribute('data-cont-id', sc.id);
+        var subLblObj = new CSS2DObject(subLblDiv);
+        subLblObj.position.set(sc.x + sc.w / 2, -(sc.y - 5), 35);
+        subGroup.add(subLblObj);
+
+        scene.add(subGroup);
+        containerMeshes[sc.id] = { group: subGroup, fill: subFill, outline: subOut, labelObj: subLblObj, labelDiv: subLblDiv, tone: subColor, kind: subKind };
+      }
+    }
+  }
+
+  // ── Render edges as THREE.Line with QuadraticBezierCurve3 ──
+  for (var e = 0; e < graphEdges.length; e++) {
+    var edge = graphEdges[e];
+    var fn = idToNode[edge.from];
+    var tn = idToNode[edge.to];
+    if (!fn || !tn) { edgeLines.push(null); edgeCurves.push(null); edgeLabelObjects.push(null); continue; }
+
+    var route = routeEdge(fn, tn, graphNodes);
+    var curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(fn.x, -fn.y, 100),  // start at node height
+      new THREE.Vector3(route.cx, -route.cy, 40), // dip toward container layer
+      new THREE.Vector3(tn.x, -tn.y, 100)   // end at node height
+    );
+    var curvePts = curve.getPoints(30);
+    var lineGeo = new THREE.BufferGeometry().setFromPoints(curvePts);
+    var edgeType = classifyEdgeType(edge.verb);
+    var lineOpacity = edgeType === 'contains' ? 0.15 : 0.25;
+    var lineMat = new THREE.LineBasicMaterial({
+      color: 0x333333, transparent: true, opacity: lineOpacity
+    });
+    if (edgeType === 'contains' || edgeType === 'relates') lineMat.dashSize = 4; // visual hint
+    var line = new THREE.Line(lineGeo, lineMat);
+    line.userData = { edgeType: edgeType, defaultOpacity: lineOpacity };
+    scene.add(line);
+    edgeLines.push(line);
+    edgeCurves.push(curve);
+
+    // Edge label as CSS2DObject
+    var labelX = (fn.x + 2 * route.cx + tn.x) / 4;
+    var labelY = -((fn.y + 2 * route.cy + tn.y) / 4 - 8);
+    var lbl = document.createElement('div');
+    lbl.className = 'edge-label hidden';
+    if (edge.verbSvg) {
+      var icon = document.createElement('div');
+      icon.className = 'edge-label-icon';
+      icon.innerHTML = edge.verbSvg;
+      lbl.appendChild(icon);
+    }
+    var text = document.createElement('div');
+    text.className = 'edge-label-text';
+    text.textContent = edge.verb || '';
+    lbl.appendChild(text);
+    var lblObj = new CSS2DObject(lbl);
+    lblObj.position.set(labelX, labelY, 80);
+    lblObj.visible = false;
+    scene.add(lblObj);
+    edgeLabelObjects.push(lblObj);
+  }
+
+  // ── Render nodes as CSS2DObjects ──
+  for (var i = 0; i < graphNodes.length; i++) {
+    var n = graphNodes[i];
+    var isContainerHeader = n._isContainer;
+    var zDepth = 100;  // nodes float above containers
+    var parentId = hierarchy.parentOf[n.id];
+    if (parentId) zDepth = 120; // deeper children float higher
+
+    if (isContainerHeader) {
+      // Ghost node — invisible CSS2DObject for edge endpoint lookup
+      var ghostDiv = document.createElement('div');
+      ghostDiv.style.width = '0';
+      ghostDiv.style.height = '0';
+      var ghostObj = new CSS2DObject(ghostDiv);
+      ghostObj.position.set(n.x, -n.y, 10);
+      scene.add(ghostObj);
+      nodeCss2dObjects[n.id] = ghostObj;
+      nodeElements[n.id] = ghostDiv;
+    } else {
+      var nodeDiv = document.createElement('div');
+      nodeDiv.className = 'gnode';
+      nodeDiv.id = 'gnode-' + n.id;
+      nodeDiv.innerHTML = '<div class="gnode-visual">' + (n.visual || '') + '</div>' +
+        '<div class="gnode-label">' + (n.label || '') + '</div>';
+      var nodeObj = new CSS2DObject(nodeDiv);
+      nodeObj.position.set(n.x, -n.y, zDepth);
+      scene.add(nodeObj);
+      nodeCss2dObjects[n.id] = nodeObj;
+      nodeElements[n.id] = nodeDiv;
+    }
+  }
+
+  zoomToOverview();
+}
+
+// ─── Spotlight: highlight current triple via Three.js materials ───
+var accentColor = new THREE.Color('#c07800');
+var defaultEdgeColor = new THREE.Color(0x333333);
+
+function spotlightEdge(idx) {
+  if (idx === currentEdgeIdx) return;
+  currentEdgeIdx = idx;
+
+  // ── Paper-style SPO text (top panel) ──
+  try {
+    var spoSubjEl = document.querySelector('#spo-sentence .spo-subject');
+    var spoObjEl  = document.querySelector('#spo-sentence .spo-object');
+    if (spoSubjEl && spoObjEl) {
+      if (idx >= 0 && idx < graphEdges.length) {
+        if (!window.__nodeLabelById) {
+          window.__nodeLabelById = {};
+          for (var _i = 0; _i < graphNodes.length; _i++) window.__nodeLabelById[graphNodes[_i].id] = graphNodes[_i].label || graphNodes[_i].id;
+        }
+        var e = graphEdges[idx];
+        spoSubjEl.textContent = window.__nodeLabelById[e.from] || e.from;
+        spoObjEl.textContent  = window.__nodeLabelById[e.to]   || e.to;
+      } else {
+        spoSubjEl.textContent = '';
+        spoObjEl.textContent  = '';
+      }
+    }
+  } catch (err) { /* non-fatal */ }
+
+  // ── Reset all nodes — hide everything, spotlight will reveal what's needed ──
+  for (var id in nodeElements) {
+    var el = nodeElements[id];
+    if (!el) continue;
+    el.className = seenNodes[id] ? 'gnode seen' : 'gnode hidden';
+    if (nodeCss2dObjects[id]) nodeCss2dObjects[id].visible = false;
+  }
+
+  // ── Hide ALL edges — only the active one + neighbors will be shown ──
+  for (var i = 0; i < edgeLines.length; i++) {
+    if (!edgeLines[i]) continue;
+    edgeLines[i].visible = false;
+  }
+  for (var i = 0; i < edgeLabelObjects.length; i++) {
+    if (!edgeLabelObjects[i]) continue;
+    edgeLabelObjects[i].element.className = 'edge-label hidden';
+    edgeLabelObjects[i].visible = false;
+  }
+
+  // ── Reset container materials to resting state (visible but muted) ──
+  for (var cid in containerMeshes) {
+    var cm = containerMeshes[cid];
+    cm.fill.material.opacity = cm.restOpacity || 0.10;
+    cm.fill.material.color.copy(cm.tone);
+    cm.outline.material.opacity = 0.35;
+    cm.outline.material.color.copy(cm.tone);
+    cm.labelDiv.className = cm.labelDiv.className.indexOf('sub') >= 0 ? 'gcontainer-label sub' : 'gcontainer-label';
+    cm.fill.material.needsUpdate = true;
+    cm.outline.material.needsUpdate = true;
+  }
+
+  if (idx < 0 || idx >= graphEdges.length) {
+    currentCluster = -1;
+    activeFocusNodeIds = null;
+    // Show all edges and nodes in resting state for overview
+    for (var i = 0; i < edgeLines.length; i++) { if (edgeLines[i]) edgeLines[i].visible = true; }
+    for (var id in nodeElements) {
+      if (nodeElements[id]) nodeElements[id].className = seenNodes[id] ? 'gnode seen' : 'gnode';
+      if (nodeCss2dObjects[id]) nodeCss2dObjects[id].visible = true;
+    }
+    zoomToOverview();
+    return;
+  }
+
+  var edge = graphEdges[idx];
+  var edgeCluster = edge.cluster !== undefined ? edge.cluster : 0;
+
+  // Track visited nodes
+  seenNodes[edge.from] = true;
+  seenNodes[edge.to] = true;
+
+  // ── Active nodes — large and bright, force visible ──
+  if (nodeElements[edge.from]) nodeElements[edge.from].className = 'gnode active';
+  if (nodeElements[edge.to]) nodeElements[edge.to].className = 'gnode active';
+  if (nodeCss2dObjects[edge.from]) nodeCss2dObjects[edge.from].visible = true;
+  if (nodeCss2dObjects[edge.to]) nodeCss2dObjects[edge.to].visible = true;
+
+  // ── Active containers ──
+  var fromContainer = hierarchy.containerOf[edge.from] || hierarchy.parentOf[edge.from];
+  var toContainer = hierarchy.containerOf[edge.to] || hierarchy.parentOf[edge.to];
+
+  function activateContainer(contId) {
+    var cm = containerMeshes[contId];
+    if (!cm) return;
+    cm.fill.material.color.copy(accentColor);
+    cm.fill.material.opacity = Math.min(0.15, (cm.restOpacity || 0.14) + 0.03);
+    cm.outline.material.color.copy(accentColor);
+    cm.outline.material.opacity = 0.9;
+    cm.labelDiv.className = cm.labelDiv.className.replace(/ ?active/, '') + ' active';
+    cm.fill.material.needsUpdate = true;
+    cm.outline.material.needsUpdate = true;
+  }
+
+  if (fromContainer) activateContainer(fromContainer);
+  if (toContainer && toContainer !== fromContainer) activateContainer(toContainer);
+
+  var fromParent = hierarchy.parentOf[edge.from];
+  var toParent = hierarchy.parentOf[edge.to];
+  if (fromParent && fromParent !== fromContainer && containerMeshes[fromParent]) {
+    containerMeshes[fromParent].outline.material.opacity = 0.5;
+    containerMeshes[fromParent].outline.material.needsUpdate = true;
+  }
+  if (toParent && toParent !== toContainer && containerMeshes[toParent]) {
+    containerMeshes[toParent].outline.material.opacity = 0.5;
+    containerMeshes[toParent].outline.material.needsUpdate = true;
+  }
+
+  // ── Show only nodes in the active containers (not all 97) ──
+  function showContainerNodes(contId) {
+    var kids = hierarchy.children[contId];
+    if (!kids) return;
+    for (var k = 0; k < kids.length; k++) {
+      var kid = kids[k];
+      if (nodeElements[kid] && nodeElements[kid].className.indexOf('active') < 0) {
+        nodeElements[kid].className = 'gnode in-cluster';
+      }
+      if (nodeCss2dObjects[kid]) nodeCss2dObjects[kid].visible = true;
+      showContainerNodes(kid);
+    }
+  }
+  if (fromContainer) showContainerNodes(fromContainer);
+  if (toContainer && toContainer !== fromContainer) showContainerNodes(toContainer);
+
+  // ── Show only edges within the active cluster + the active edge ──
+  // Active edge: full highlight
+  if (edgeLines[idx]) {
+    edgeLines[idx].visible = true;
+    edgeLines[idx].material.opacity = 1;
+    edgeLines[idx].material.color.copy(accentColor);
+    edgeLines[idx].material.needsUpdate = true;
+    emitParticles(idx);
+  }
+  if (edgeLabelObjects[idx]) {
+    edgeLabelObjects[idx].element.className = 'edge-label active';
+    edgeLabelObjects[idx].visible = true;
+  }
+
+  // Show same-cluster edges (dimmed)
+  for (var i = 0; i < graphEdges.length; i++) {
+    if (i === idx || !edgeLines[i]) continue;
+    var e = graphEdges[i];
+    var sameCluster = (e.cluster === edgeCluster);
+    var touchesActive = (e.from === edge.from || e.from === edge.to || e.to === edge.from || e.to === edge.to);
+    if (sameCluster || touchesActive) {
+      edgeLines[i].visible = true;
+      edgeLines[i].material.opacity = 0.12;
+      edgeLines[i].material.color.copy(defaultEdgeColor);
+      edgeLines[i].material.needsUpdate = true;
+    }
+  }
+
+  currentCluster = edgeCluster;
+
+  // Collect cluster nodes for CSS zoom
+  var focusSet = [edge.from, edge.to];
+  for (var i = 0; i < graphEdges.length; i++) {
+    if (i === idx) continue;
+    var ne = graphEdges[i];
+    if (ne.cluster === edgeCluster) {
+      if (focusSet.indexOf(ne.from) < 0) focusSet.push(ne.from);
+      if (focusSet.indexOf(ne.to)   < 0) focusSet.push(ne.to);
+    }
+  }
+  activeFocusNodeIds = focusSet;
+}
+
+function edgeForTime(t) {
+  var best = -1;
+  for (var i = 0; i < graphEdges.length; i++) {
+    if (graphEdges[i].time <= t) best = i;
+    else break;
+  }
+  return best;
+}
+
+function setSubtitle(text) {
+  document.getElementById('subtitle').textContent = text || '';
+}
+
+function updateRefPanel(idx) {
+  var panel = document.getElementById('ref-panel');
+  if (!panel) return;
+  if (idx < 0) { panel.className = ''; panel.innerHTML = ''; return; }
+
+  var subText = (idx >= 0 && idx < graphSubs.length) ? (graphSubs[idx].text || '') : '';
+  var items = [];
+
+  // ── 1. Paper figures (gated by subtitle keyword regex, per memory/image_sources.md) ──
+  var FIG_RX = /\b(atari|screen\s*shot|pong|breakout|space invaders|seaquest|beam rider|arcade)\b/i;
+  if (FIG_RX.test(subText)) {
+    for (var fk in refFigures) {
+      if (!Object.prototype.hasOwnProperty.call(refFigures, fk)) continue;
+      var figDiv = document.createElement('div');
+      figDiv.className = 'ref-figure';
+      var img = document.createElement('img');
+      img.src = refFigures[fk]; img.alt = 'Figure ' + (Number(fk) + 1);
+      figDiv.appendChild(img);
+      var label = document.createElement('div');
+      label.className = 'ref-fig-label';
+      label.textContent = 'Paper Figure ' + (Number(fk) + 1);
+      figDiv.appendChild(label);
+      items.push(figDiv);
+      break; // one paper figure max
+    }
+  }
+
+  // ── 2. Paper formulas → show in big overlay, not small panel ──
+  var FORM_RX = /\b(bellman|loss function|gradient|q.{0,3}value|q.network|discounted return|q.learning|optimal action|value function|target|iteration)\b/i;
+  var shownFormula = false;
+  if (FORM_RX.test(subText) && refFormulas && refFormulas.length) {
+    for (var fi = 0; fi < refFormulas.length; fi++) {
+      var formula = refFormulas[fi];
+      var fname = (formula.name || '').toLowerCase();
+      var fwords = fname.split(/\s+/).filter(function(w){ return w.length > 3; });
+      var hit = FORM_RX.test(fname) || fwords.some(function(w){ return subText.toLowerCase().indexOf(w) >= 0; });
+      if (!hit) continue;
+      showFormulaOverlay(formula.name || formula.id, formula.latex, 6000);
+      shownFormula = true;
+      break;
+    }
+  }
+  if (!shownFormula) hideFormulaOverlay();
+
+  // ── 3. Narration images ──
+  var ni = window.__narrImages;
+  if (ni && ni.subTerms && idx < ni.subTerms.length) {
+    var terms = ni.subTerms[idx] || [];
+    // Use merged subtitle SVG when available (2+ terms share a diagram)
+    var subSvgFile = ni.subSvgs && ni.subSvgs[String(idx)];
+    if (subSvgFile) {
+      var card = document.createElement('div');
+      card.className = 'ref-figure';
+      var nimg = document.createElement('img');
+      nimg.src = window.__narrBase + '/wiki/' + subSvgFile;
+      nimg.alt = terms.join(', ');
+      nimg.onerror = function() { this.parentNode.style.display = 'none'; };
+      card.appendChild(nimg);
+      var lab = document.createElement('div');
+      lab.className = 'ref-fig-label';
+      lab.textContent = terms.join(' · ');
+      card.appendChild(lab);
+      items.push(card);
+    } else if (ni.termImages) {
+      // Fallback: single-term subtitles show their individual SVG
+      var seenFiles = {};
+      for (var t = 0; t < terms.length; t++) {
+        var info = ni.termImages[terms[t]];
+        if (!info || !info.file) continue;
+        if (seenFiles[info.file]) continue;
+        seenFiles[info.file] = true;
+        var card = document.createElement('div');
+        card.className = 'ref-figure';
+        var nimg = document.createElement('img');
+        nimg.src = window.__narrBase + '/wiki/' + info.file;
+        nimg.alt = info.caption || terms[t];
+        nimg.onerror = function() { this.parentNode.style.display = 'none'; };
+        card.appendChild(nimg);
+        var lab = document.createElement('div');
+        lab.className = 'ref-fig-label';
+        lab.textContent = info.caption || terms[t];
+        card.appendChild(lab);
+        items.push(card);
+      }
+    }
+  }
+
+  panel.innerHTML = '';
+  if (items.length === 0) { panel.className = ''; return; }
+  for (var i = 0; i < items.length; i++) panel.appendChild(items[i]);
+  panel.className = 'visible';
+}
+
+var curPlayingEdge = -1;
+
+// ── Edge particle animation via THREE.Points ──
+var activeParticles = [];
+
+function emitParticles(edgeIdx) {
+  if (edgeIdx < 0 || edgeIdx >= edgeCurves.length || !edgeCurves[edgeIdx]) return;
+  var curve = edgeCurves[edgeIdx];
+
+  for (var p = 0; p < 3; p++) {
+    (function(delay) {
+      setTimeout(function() {
+        var dotGeo = new THREE.BufferGeometry();
+        dotGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+        var dotMat = new THREE.PointsMaterial({
+          color: accentColor, size: 6, transparent: true, opacity: 0,
+          sizeAttenuation: false, depthWrite: false
+        });
+        var dot = new THREE.Points(dotGeo, dotMat);
+        scene.add(dot);
+
+        var startT = performance.now();
+        var dur = 1000;
+        function tick() {
+          var t = Math.min(1, (performance.now() - startT) / dur);
+          var pt = curve.getPoint(t);
+          dot.position.copy(pt);
+          dot.position.z = 110;
+          dotMat.opacity = t < 0.15 ? t / 0.15 : t > 0.85 ? (1 - t) / 0.15 : 1;
+          dotMat.needsUpdate = true;
+          if (t < 1) requestAnimationFrame(tick);
+          else { scene.remove(dot); dotGeo.dispose(); dotMat.dispose(); }
+        }
+        requestAnimationFrame(tick);
+      }, delay);
+    })(p * 350);
+  }
+}
+
+// ── Per-edge audio: play clip for edge, advance when done ──
+function playEdge(idx) {
+  if (idx < 0 || idx >= graphEdges.length) {
+    playing = false;
+    updatePlayBtn();
+    enterInteractiveMode();
+    return;
+  }
+  curPlayingEdge = idx;
+  var edgeIdx = (subEdgeMap && subEdgeMap[idx] !== undefined) ? subEdgeMap[idx] : idx;
+  spotlightEdge(edgeIdx);
+
+  // Show subtitle and reference panel
+  if (idx < graphSubs.length) setSubtitle(graphSubs[idx].text);
+  updateRefPanel(idx);
+
+  // Update progress
+  document.getElementById('progress-fill').style.width = ((idx + 1) / graphEdges.length * 100) + '%';
+  var cumDur = 0;
+  for (var i = 0; i <= idx; i++) {
+    var ea = document.getElementById('ea-' + i);
+    if (ea) cumDur += ea.duration || 2;
+  }
+  var mins = Math.floor(cumDur / 60);
+  var secs = Math.floor(cumDur % 60);
+  document.getElementById('timer').textContent = mins + ':' + String(secs).padStart(2, '0');
+
+  // Stop any currently playing audio
+  if (curEdgeAudio) { curEdgeAudio.pause(); curEdgeAudio = null; }
+
+  // Play this edge's audio clip
+  var ea = document.getElementById('ea-' + idx);
+  if (ea && playing) {
+    ea.currentTime = 0;
+    ea.onended = function() {
+      if (playing) playEdge(idx + 1);
+    };
+    ea.play().catch(function() {
+      // If audio fails, advance after 2s
+      if (playing) setTimeout(function() { if (playing) playEdge(idx + 1); }, 2000);
+    });
+    curEdgeAudio = ea;
+  } else if (playing) {
+    // No audio for this edge — advance after 1.5s
+    setTimeout(function() { if (playing) playEdge(idx + 1); }, 1500);
+  }
+}
+
+// Fallback tick for single-audio mode (backwards compat)
+var subIdx = 0;
+function tick() {
+  if (hasPerEdgeAudio) return; // per-edge mode doesn't use tick
+  var elapsed = audio ? audio.currentTime : (Date.now() - startTime) / 1000 + pauseOffset;
+  while (subIdx < graphSubs.length && graphSubs[subIdx].time <= elapsed) {
+    setSubtitle(graphSubs[subIdx].text);
+    subIdx++;
+  }
+  while (cmdIdx < commands.length && commands[cmdIdx].time <= elapsed) { cmdIdx++; }
+  spotlightEdge(edgeForTime(elapsed));
+  updateRefPanel(edgeForTime(elapsed));
+  var mins = Math.floor(elapsed / 60);
+  var secs = Math.floor(elapsed % 60);
+  document.getElementById('timer').textContent = mins + ':' + String(secs).padStart(2, '0');
+  document.getElementById('progress-fill').style.width = (elapsed / duration * 100) + '%';
+  if (playing && (audio ? !audio.ended : elapsed < duration)) {
+    animFrame = requestAnimationFrame(tick);
+  } else if (audio ? audio.ended : elapsed >= duration) {
+    playing = false; updatePlayBtn();
+    enterInteractiveMode();
+  }
+}
+
+function togglePlay() {
+  playing = !playing;
+  updatePlayBtn();
+  if (playing) {
+    if (hasPerEdgeAudio) {
+      // Per-edge mode: play from current edge
+      playEdge(curPlayingEdge < 0 ? 0 : curPlayingEdge);
+    } else {
+      if (audio) { audio.play().catch(function(){}); }
+      else { startTime = Date.now(); }
+      animFrame = requestAnimationFrame(tick);
+    }
+  } else {
+    if (curEdgeAudio) { curEdgeAudio.pause(); }
+    if (audio) { audio.pause(); pauseOffset = audio.currentTime; }
+    else { pauseOffset += (Date.now() - startTime) / 1000; }
+    cancelAnimationFrame(animFrame);
+  }
+}
+
+function updatePlayBtn() {
+  var b = document.getElementById('btn-play');
+  b.innerHTML = playing ? '&#9646;&#9646; Pause' : '&#9654; Play';
+  b.className = 'btn' + (playing ? ' active' : '');
+}
+
+function restart() {
+  playing = false;
+  updatePlayBtn();
+  cancelAnimationFrame(animFrame);
+  cmdIdx = 0;
+  subIdx = 0;
+  pauseOffset = 0;
+  currentEdgeIdx = -1;
+  currentCluster = -1;
+  curPlayingEdge = -1;
+  seenNodes = {};
+  narrationComplete = false;
+  document.getElementById('replay-btn').style.display = 'none';
+  // Remove interactive click handlers
+  for (var nid in nodeElements) {
+    if (nodeElements[nid]) nodeElements[nid].onclick = null;
+  }
+  if (activeTooltip) { activeTooltip.remove(); activeTooltip = null; }
+  if (curEdgeAudio) { curEdgeAudio.pause(); curEdgeAudio = null; }
+  if (audio) audio.currentTime = 0;
+  setSubtitle('');
+  updateRefPanel(-1);
+  document.getElementById('timer').textContent = '0:00';
+  document.getElementById('progress-fill').style.width = '0%';
+  spotlightEdge(graphEdges.length > 0 ? 0 : -1);
+}
+
+function seek(e) {
+  var rect = e.currentTarget.getBoundingClientRect();
+  var pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+
+  if (hasPerEdgeAudio) {
+    var targetEdge = Math.min(graphEdges.length - 1, Math.floor(pct * graphEdges.length));
+    if (curEdgeAudio) { curEdgeAudio.pause(); curEdgeAudio = null; }
+    curPlayingEdge = targetEdge;
+    var mappedEdge = (subEdgeMap && subEdgeMap[targetEdge] !== undefined) ? subEdgeMap[targetEdge] : targetEdge;
+    spotlightEdge(mappedEdge);
+    if (targetEdge < graphSubs.length) setSubtitle(graphSubs[targetEdge].text);
+    updateRefPanel(targetEdge);
+    document.getElementById('progress-fill').style.width = ((targetEdge + 1) / graphEdges.length * 100) + '%';
+    if (playing) playEdge(targetEdge);
+    return;
+  }
+
+  var targetTime = pct * duration;
+  cmdIdx = 0;
+  subIdx = 0;
+  currentEdgeIdx = -1;
+  currentCluster = -1;
+  if (audio) audio.currentTime = targetTime;
+  else { pauseOffset = targetTime; startTime = Date.now(); }
+  while (subIdx < graphSubs.length && graphSubs[subIdx].time <= targetTime) {
+    setSubtitle(graphSubs[subIdx].text);
+    subIdx++;
+  }
+  while (cmdIdx < commands.length && commands[cmdIdx].time <= targetTime) { cmdIdx++; }
+  spotlightEdge(edgeForTime(targetTime));
+}
+
+// ── Tier 4b: Interactive mode after narration ends ──
+function enterInteractiveMode() {
+  if (narrationComplete) return;
+  narrationComplete = true;
+  updateRefPanel(-1);
+  zoomToOverview();
+
+  // Show all nodes at moderate opacity
+  for (var nid in nodeElements) {
+    if (nodeElements[nid]) {
+      nodeElements[nid].className = 'gnode seen';
+    }
+  }
+
+  document.getElementById('replay-btn').style.display = 'block';
+
+  // Build edge map per node
+  var nodeEdgeMap = {};
+  for (var i = 0; i < graphNodes.length; i++) nodeEdgeMap[graphNodes[i].id] = [];
+  for (var e = 0; e < graphEdges.length; e++) {
+    if (nodeEdgeMap[graphEdges[e].from]) nodeEdgeMap[graphEdges[e].from].push(e);
+    if (nodeEdgeMap[graphEdges[e].to]) nodeEdgeMap[graphEdges[e].to].push(e);
+  }
+
+  // Build subtitle map per node
+  var nodeSubMap = {};
+  for (var e = 0; e < graphEdges.length; e++) {
+    var sub = (e < graphSubs.length) ? graphSubs[e].text : '';
+    if (!nodeSubMap[graphEdges[e].from]) nodeSubMap[graphEdges[e].from] = [];
+    if (!nodeSubMap[graphEdges[e].to]) nodeSubMap[graphEdges[e].to] = [];
+    if (sub && nodeSubMap[graphEdges[e].from].indexOf(sub) < 0) nodeSubMap[graphEdges[e].from].push(sub);
+    if (sub && nodeSubMap[graphEdges[e].to].indexOf(sub) < 0) nodeSubMap[graphEdges[e].to].push(sub);
+  }
+
+  // Add click handlers
+  for (var i = 0; i < graphNodes.length; i++) {
+    (function(nid) {
+      var el = nodeElements[nid];
+      if (!el) return;
+      el.style.cursor = 'pointer';
+      el.onclick = function(ev) {
+        ev.stopPropagation();
+        if (activeTooltip) { activeTooltip.remove(); activeTooltip = null; }
+
+        // Reset all
+        for (var id in nodeElements) {
+          if (nodeElements[id]) nodeElements[id].className = 'gnode seen';
+        }
+        for (var j = 0; j < edgeLines.length; j++) {
+          if (!edgeLines[j]) continue;
+          edgeLines[j].material.opacity = edgeLines[j].userData.defaultOpacity;
+          edgeLines[j].material.color.copy(defaultEdgeColor);
+          edgeLines[j].material.needsUpdate = true;
+        }
+
+        // Highlight this node
+        el.className = 'gnode active';
+
+        // Highlight connected edges + neighbors
+        var edges = nodeEdgeMap[nid] || [];
+        for (var j = 0; j < edges.length; j++) {
+          var eIdx = edges[j];
+          if (edgeLines[eIdx]) {
+            edgeLines[eIdx].material.opacity = 1;
+            edgeLines[eIdx].material.color.copy(accentColor);
+            edgeLines[eIdx].material.needsUpdate = true;
+          }
+          var neighbor = graphEdges[eIdx].from === nid ? graphEdges[eIdx].to : graphEdges[eIdx].from;
+          if (nodeElements[neighbor]) nodeElements[neighbor].className = 'gnode neighbor';
+        }
+
+        // Tooltip
+        var subs = nodeSubMap[nid] || [];
+        if (subs.length > 0) {
+          var tip = document.createElement('div');
+          tip.className = 'gnode-tooltip';
+          tip.textContent = subs[0];
+          var tipObj = new CSS2DObject(tip);
+          var nn = idToNode[nid];
+          if (nn) tipObj.position.set(nn.x, -nn.y + 30, 50);
+          scene.add(tipObj);
+          activeTooltip = tipObj;
+        }
+      };
+    })(graphNodes[i].id);
+  }
+
+  // Click on empty space to deselect
+  webglRenderer.domElement.addEventListener('click', function(ev) {
+    if (!narrationComplete) return;
+    // Only deselect if clicking on empty space (not a node)
+    if (ev.target !== webglRenderer.domElement) return;
+    if (activeTooltip) { scene.remove(activeTooltip); activeTooltip = null; }
+    for (var id in nodeElements) {
+      if (nodeElements[id]) nodeElements[id].className = 'gnode seen';
+    }
+    for (var j = 0; j < edgeLines.length; j++) {
+      if (!edgeLines[j]) continue;
+      edgeLines[j].material.opacity = edgeLines[j].userData.defaultOpacity;
+      edgeLines[j].material.color.copy(defaultEdgeColor);
+      edgeLines[j].material.needsUpdate = true;
+    }
+  });
+}
+
+// ── Minimap ──
+var minimapCanvas = document.getElementById('minimap');
+var minimapCtx = minimapCanvas ? minimapCanvas.getContext('2d') : null;
+
+function drawMinimap() {
+  if (!minimapCtx || !graphBounds || !camera) return;
+  var mc = minimapCtx;
+  var mw = 150, mh = 100;
+  mc.clearRect(0, 0, mw, mh);
+
+  var bx = graphBounds.x, by = graphBounds.y;
+  var bw = Math.max(graphBounds.w, 1), bh = Math.max(graphBounds.h, 1);
+  var sx = mw / bw, sy = mh / bh;
+  var scale = Math.min(sx, sy) * 0.9;
+  var ox = (mw - bw * scale) / 2;
+  var oy = (mh - bh * scale) / 2;
+
+  // Draw containers
+  var containers = layoutContainers || [];
+  for (var c = 0; c < containers.length; c++) {
+    var cont = containers[c];
+    if (!cont.w) continue;
+    var rx = ox + (cont.x - bx) * scale;
+    var ry = oy + (cont.y - by) * scale;
+    var rw = cont.w * scale;
+    var rh = cont.h * scale;
+    mc.strokeStyle = 'rgba(79,195,247,0.4)';
+    mc.lineWidth = 1;
+    mc.strokeRect(rx, ry, rw, rh);
+    mc.fillStyle = 'rgba(79,195,247,0.08)';
+    mc.fillRect(rx, ry, rw, rh);
+  }
+
+  // Viewport from PerspectiveCamera
+  var camDist = camera.position.z || 1000;
+  var vFov = camera.fov * Math.PI / 180;
+  var vh = 2 * Math.tan(vFov / 2) * camDist;
+  var vw = vh * camera.aspect;
+  var vx = controls.target.x - vw / 2;
+  var vy = -controls.target.y - vh / 2; // negate back to layout coords
+  var vrx = ox + (vx - bx) * scale;
+  var vry = oy + (vy - by) * scale;
+  var vrw = vw * scale;
+  var vrh = vh * scale;
+  mc.strokeStyle = 'rgba(255,183,77,0.7)';
+  mc.lineWidth = 1.5;
+  mc.strokeRect(vrx, vry, vrw, vrh);
+}
+
+// ─── Continuous render loop ───
+function animate() {
+  requestAnimationFrame(animate);
+
+  // Smooth camera + orbit target animation
+  if (cameraTarget) {
+    var lerpSpeed = 0.06;
+    var dx = cameraTarget.cx - camera.position.x;
+    var dy = cameraTarget.cy - camera.position.y;
+    var dz = cameraTarget.cz - camera.position.z;
+    var dtx = cameraTarget.tx - controls.target.x;
+    var dty = cameraTarget.ty - controls.target.y;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1 || Math.abs(dz) > 1) {
+      camera.position.x += dx * lerpSpeed;
+      camera.position.y += dy * lerpSpeed;
+      camera.position.z += dz * lerpSpeed;
+      controls.target.x += dtx * lerpSpeed;
+      controls.target.y += dty * lerpSpeed;
+      controls.target.z = 0;
+    }
+  }
+
+  controls.update();
+  webglRenderer.render(scene, camera);
+  css2dRenderer.render(scene, camera);
+
+  // CSS zoom: scale the overlay to fill the viewport with the active cluster
+  var overlay = document.getElementById('css2d-overlay');
+  if (overlay) {
+    if (activeFocusNodeIds && activeFocusNodeIds.length) {
+      var fb2 = boundsForNodeIds(activeFocusNodeIds);
+      if (fb2) {
+        var vc = new THREE.Vector3(fb2.cx, -fb2.cy, 0).project(camera);
+        var scx = (vc.x + 1) / 2 * W;
+        var scy = -(vc.y - 1) / 2 * H;
+        var vr = new THREE.Vector3(fb2.cx + fb2.w / 2, -fb2.cy, 0).project(camera);
+        var projHalfW = Math.abs((vr.x + 1) / 2 * W - scx);
+        var vb = new THREE.Vector3(fb2.cx, -(fb2.cy + fb2.h / 2), 0).project(camera);
+        var projHalfH = Math.abs(-(vb.y - 1) / 2 * H - scy);
+        if (projHalfW > 5 && projHalfH > 5) {
+          var scaleX2 = W * 0.42 / projHalfW;
+          var scaleY2 = H * 0.42 / projHalfH;
+          var s = Math.max(1, Math.min(Math.min(scaleX2, scaleY2), 7));
+          overlay.style.transformOrigin = scx + 'px ' + scy + 'px';
+          overlay.style.transform = 'scale(' + s + ')';
+        }
+      }
+    } else {
+      overlay.style.transform = '';
+      overlay.style.transformOrigin = '';
+    }
+  }
+
+  drawMinimap();
+}
+
+// ─── Window exports for inline HTML handlers + iframe API ───
+window.togglePlay = togglePlay;
+window.restart = restart;
+window.seek = seek;
+window.spotlightEdge = spotlightEdge;
+window.setSubtitle = setSubtitle;
+window.enterInteractiveMode = enterInteractiveMode;
+
+// ─── Message handler ───
+window.addEventListener('message', function(e) {
+  if (e.data === 'play') { if (!playing) togglePlay(); }
+  else if (e.data === 'pause') { if (playing) togglePlay(); }
+  else if (e.data === 'restart') { restart(); }
+  else if (e.data === 'autoplay') { restart(); togglePlay(); }
+});
+
+// ─── Initialize ───
+
+// ═════════════════════════════════════════════════════════════
+// Live interactive layer (injected by 3D-interactive/scripts/extract-watcher.mjs)
+// ═════════════════════════════════════════════════════════════
+
+// ─── Q&A state ───
+var qaMessages, qaInput, qaSend, qaPanel, qaToggleBtn;
+var qaPending = false;
+var qaResumeAfterAnswer = false;
+
+window.openQaPanel = function() {
+  if (!qaPanel) return;
+  qaPanel.classList.add('open');
+  if (qaToggleBtn) qaToggleBtn.classList.add('hidden');
+  if (qaInput) qaInput.focus();
+};
+window.closeQaPanel = function() {
+  if (!qaPanel) return;
+  qaPanel.classList.remove('open');
+  if (qaToggleBtn) qaToggleBtn.classList.remove('hidden');
+};
+
+function qaAppend(role, text, extraClass) {
+  if (!qaMessages) return null;
+  var div = document.createElement('div');
+  div.className = 'qa-msg ' + role + (extraClass ? ' ' + extraClass : '');
+  div.textContent = text;
+  qaMessages.appendChild(div);
+  qaMessages.scrollTop = qaMessages.scrollHeight;
+  return div;
+}
+function qaClearThinking() {
+  if (!qaMessages) return;
+  var thinking = qaMessages.querySelectorAll('.qa-msg.thinking');
+  for (var i = 0; i < thinking.length; i++) thinking[i].remove();
+}
+function qaCurrentPlaybackTime() {
+  if (typeof audio !== 'undefined' && audio && !audio.paused) return audio.currentTime;
+  if (typeof curEdgeAudio !== 'undefined' && curEdgeAudio && !curEdgeAudio.paused) return curEdgeAudio.currentTime;
+  return 0;
+}
+
+window.submitQuestion = function(ev) {
+  if (ev) ev.preventDefault();
+  if (qaPending) return false;
+  var text = qaInput ? qaInput.value.trim() : '';
+  if (!text) return false;
+  if (playing) {
+    qaResumeAfterAnswer = true;
+    togglePlay();
+  }
+  _qaDiagramQuestion = text;
+  qaAppend('user', text);
+  qaAppend('system', '…thinking', 'thinking');
+  qaInput.value = '';
+  qaPending = true;
+  if (qaSend) qaSend.disabled = true;
+  var payload = {
+    type: 'user_message',
+    text: text,
+    currentEdge: (typeof currentEdgeIdx !== 'undefined') ? currentEdgeIdx : -1,
+    time: qaCurrentPlaybackTime(),
+  };
+  if (window._liveWs && window._liveWs.readyState === 1) {
+    window._liveWs.send(JSON.stringify(payload));
+  } else {
+    onAnswerArrived({ type: 'answer', answer: '(offline) no backend connection' });
+  }
+  return false;
+};
+
+// Shared audio element for answer narration. Created once, reused across questions.
+var _qaAudio = null;
+function ensureQaAudioEl() {
+  if (_qaAudio) return _qaAudio;
+  _qaAudio = document.createElement('audio');
+  _qaAudio.id = 'qa-audio';
+  _qaAudio.preload = 'auto';
+  document.body.appendChild(_qaAudio);
+  return _qaAudio;
+}
+
+function base64ToBlobUrl(base64, mime) {
+  try {
+    var bin = atob(base64);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    var blob = new Blob([bytes], { type: mime || 'audio/mpeg' });
+    return URL.createObjectURL(blob);
+  } catch (e) {
+    console.error('[qa] bad base64:', e);
+    return null;
+  }
+}
+
+function playAnswerAudioAndMaybeResume(audioPayload, autoResume) {
+  if (!audioPayload || !audioPayload.base64) {
+    if (autoResume && qaResumeAfterAnswer) {
+      setTimeout(function() {
+        qaResumeAfterAnswer = false;
+        hideQuestionSvg();
+        if (!playing) togglePlay();
+      }, 2500);
+    }
+    return;
+  }
+  var el = ensureQaAudioEl();
+  var url = base64ToBlobUrl(audioPayload.base64, audioPayload.mime);
+  if (!url) return;
+  if (el._lastBlobUrl) {
+    try { URL.revokeObjectURL(el._lastBlobUrl); } catch (e) {}
+  }
+  el._lastBlobUrl = url;
+  el.src = url;
+  var onEnded = function() {
+    el.removeEventListener('ended', onEnded);
+    hideQuestionSvg();
+    if (autoResume && qaResumeAfterAnswer) {
+      qaResumeAfterAnswer = false;
+      setTimeout(function() {
+        if (!playing) togglePlay();
+      }, 500);
+    }
+  };
+  el.addEventListener('ended', onEnded);
+  el.play().catch(function(err) {
+    console.warn('[qa] audio play failed:', err);
+    onEnded();
+  });
+}
+
+var _qaDiagramQuestion = '';
+
+function showQuestionSvg(question, svgText) {
+  var overlay = document.getElementById('qa-diagram');
+  var qtext = document.getElementById('qa-diag-question-text');
+  var svgContainer = document.getElementById('qa-diag-svg-container');
+  if (!overlay) return;
+  if (qtext) qtext.textContent = question || '';
+  if (svgContainer) {
+    svgContainer.innerHTML = svgText || '';
+    // Scale SVG to fill available space
+    var svgEl = svgContainer.querySelector('svg');
+    if (svgEl) {
+      svgEl.style.maxWidth = '100%';
+      svgEl.style.maxHeight = '55vh';
+      svgEl.style.width = 'auto';
+      svgEl.style.height = 'auto';
+    }
+  }
+  _qaDiagramQuestion = question || '';
+  overlay.classList.add('visible');
+}
+
+function hideQuestionSvg() {
+  var overlay = document.getElementById('qa-diagram');
+  if (overlay) overlay.classList.remove('visible');
+}
+
+function onAnswerArrived(msg) {
+  qaClearThinking();
+  qaPending = false;
+  if (qaSend) qaSend.disabled = false;
+
+  if (msg.answer) qaAppend('system', msg.answer);
+
+  if (msg.questionSvg) {
+    showQuestionSvg(msg._question || _qaDiagramQuestion, msg.questionSvg);
+  }
+
+  if (msg.route === 'navigate_to' && msg.nodeId && idToNode[msg.nodeId]) {
+    var target = idToNode[msg.nodeId];
+    qaAppend('system', '↪ Going to: ' + (target.label || msg.nodeId), 'nav');
+    setCameraTarget(target.x, target.y, 520);
+    if (nodeElements[msg.nodeId]) {
+      nodeElements[msg.nodeId].className = 'gnode active';
+      if (nodeCss2dObjects[msg.nodeId]) nodeCss2dObjects[msg.nodeId].visible = true;
+    }
+    seenNodes[msg.nodeId] = true;
+  }
+
+  if (msg.route === 'graph_delta' && msg.payload) {
+    qaAppend('system', '✦ New concept added to the graph', 'delta');
+    handleGraphDelta(msg.payload);
+  }
+
+  playAnswerAudioAndMaybeResume(msg.audio, msg.autoResume === true);
+}
+
+// ─── Dynamic node insertion: spawn new node(s) in the live scene ───
+function showEmergentFigure(figIdx) {
+  if (figIdx == null) return;
+  var panel = document.getElementById('ref-panel');
+  if (!panel) return;
+  var src = refFigures && refFigures[String(figIdx)];
+  if (!src) return;
+  panel.innerHTML = '';
+  var figDiv = document.createElement('div');
+  figDiv.className = 'ref-figure';
+  var img = document.createElement('img');
+  img.src = src;
+  img.alt = 'Figure ' + (figIdx + 1);
+  figDiv.appendChild(img);
+  var label = document.createElement('div');
+  label.className = 'ref-fig-label';
+  label.textContent = 'Figure ' + (figIdx + 1) + ' (from the paper)';
+  figDiv.appendChild(label);
+  panel.appendChild(figDiv);
+  panel.className = 'visible';
+}
+
+var _formulaOverlayTimer = null;
+
+function showFormulaOverlay(name, latex, autohideMs) {
+  var overlay = document.getElementById('formula-overlay');
+  var nameEl = document.getElementById('fo-name');
+  var mathEl = document.getElementById('fo-math');
+  if (!overlay || !mathEl) return;
+  if (nameEl) nameEl.textContent = name || 'Formula';
+  mathEl.innerHTML = '';
+  try { katex.render(latex, mathEl, { displayMode: true, throwOnError: false }); }
+  catch (e) { mathEl.textContent = latex; }
+  overlay.classList.add('visible');
+  if (_formulaOverlayTimer) clearTimeout(_formulaOverlayTimer);
+  if (autohideMs) {
+    _formulaOverlayTimer = setTimeout(hideFormulaOverlay, autohideMs);
+  }
+}
+
+function hideFormulaOverlay() {
+  var overlay = document.getElementById('formula-overlay');
+  if (overlay) overlay.classList.remove('visible');
+  if (_formulaOverlayTimer) { clearTimeout(_formulaOverlayTimer); _formulaOverlayTimer = null; }
+}
+
+function showEmergentFormulaInPanel(name, latex) {
+  showFormulaOverlay(name, latex, 8000);
+}
+
+function postProcessEmergentVisual(root) {
+  if (!root) return;
+  var formulaNodes = root.querySelectorAll ? root.querySelectorAll('.emergent-formula[data-latex]') : [];
+  for (var fi = 0; fi < formulaNodes.length; fi++) {
+    var el = formulaNodes[fi];
+    var tex = el.getAttribute('data-latex') || '';
+    try { katex.render(tex, el, { displayMode: false, throwOnError: false }); }
+    catch (e) { el.textContent = tex; }
+    el.classList.add('rendered');
+  }
+  var figSlots = root.querySelectorAll ? root.querySelectorAll('.emergent-fig-slot[data-fig]') : [];
+  for (var gi = 0; gi < figSlots.length; gi++) {
+    var slot = figSlots[gi];
+    var idx = slot.getAttribute('data-fig');
+    var src = refFigures && refFigures[String(idx)];
+    if (!src) continue;
+    slot.innerHTML = '';
+    var im = document.createElement('img');
+    im.src = src;
+    im.alt = 'Figure ' + (Number(idx) + 1);
+    im.style.maxWidth = '100%';
+    im.style.maxHeight = '100%';
+    slot.appendChild(im);
+  }
+}
+
+function handleGraphDelta(payload) {
+  if (!payload) return;
+  var addedNodes = payload.addedNodes || [];
+  var addedEdges = payload.addedEdges || [];
+  var originConcept = payload.originConcept;
+  if (payload.formula) showEmergentFormulaInPanel(payload.formula.name, payload.formula.latex);
+  else if (payload.figureIdx != null) showEmergentFigure(payload.figureIdx);
+
+  // Snapshot for camera target later
+  var firstInserted = null;
+
+  for (var ni = 0; ni < addedNodes.length; ni++) {
+    var nn = addedNodes[ni];
+    if (idToNode[nn.id]) {
+      console.warn('[delta] node id already exists, skipping:', nn.id);
+      continue;
+    }
+
+    // Compute (x, y) as centroid of neighbors (from addedEdges that reference existing nodes)
+    var neighborIds = [];
+    for (var ei = 0; ei < addedEdges.length; ei++) {
+      var edge = addedEdges[ei];
+      if (edge.from === nn.id && idToNode[edge.to]) neighborIds.push(edge.to);
+      if (edge.to === nn.id && idToNode[edge.from]) neighborIds.push(edge.from);
+    }
+    if (neighborIds.length === 0 && originConcept && idToNode[originConcept]) {
+      neighborIds.push(originConcept);
+    }
+    var cx = 0, cy = 0, cnt = 0;
+    for (var k = 0; k < neighborIds.length; k++) {
+      var nb = idToNode[neighborIds[k]];
+      if (nb) { cx += nb.x; cy += nb.y; cnt++; }
+    }
+    if (cnt === 0) {
+      cx = graphBounds ? graphBounds.cx : 0;
+      cy = graphBounds ? graphBounds.cy : 0;
+    } else {
+      cx /= cnt; cy /= cnt;
+      // Push outward so it doesn't overlap an existing node
+      var ang = Math.random() * Math.PI * 2;
+      cx += Math.cos(ang) * 160;
+      cy += Math.sin(ang) * 130;
+    }
+    nn.x = cx;
+    nn.y = cy;
+    nn.emergent = true;
+
+    graphNodes.push(nn);
+    idToNode[nn.id] = nn;
+
+    var nodeDiv = document.createElement('div');
+    nodeDiv.className = 'gnode emergent';
+    nodeDiv.id = 'gnode-' + nn.id;
+    nodeDiv.innerHTML = '<div class="gnode-visual">' + (nn.visual || '') + '</div>' +
+                        '<div class="gnode-label">' + (nn.label || '') + '</div>';
+    postProcessEmergentVisual(nodeDiv);
+    nodeDiv.style.opacity = '0';
+    nodeDiv.style.transform = 'scale(0.4)';
+    nodeDiv.style.transition = 'opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 1.6, 0.3, 1)';
+
+    var nodeObj = new CSS2DObject(nodeDiv);
+    nodeObj.position.set(nn.x, -nn.y, 130);
+    nodeObj.visible = true;
+    scene.add(nodeObj);
+    nodeCss2dObjects[nn.id] = nodeObj;
+    nodeElements[nn.id] = nodeDiv;
+    seenNodes[nn.id] = true;
+
+    // Kick off the fade-in on the next frame so the browser applies initial styles first
+    requestAnimationFrame(function(div) {
+      return function() {
+        requestAnimationFrame(function() {
+          div.style.opacity = '1';
+          div.style.transform = 'scale(1.2)';
+          div.classList.add('active');
+        });
+      };
+    }(nodeDiv));
+
+    if (!firstInserted) firstInserted = nn;
+  }
+
+  // Add edges
+  for (var ei2 = 0; ei2 < addedEdges.length; ei2++) {
+    var edge2 = addedEdges[ei2];
+    var fn = idToNode[edge2.from];
+    var tn = idToNode[edge2.to];
+    if (!fn || !tn) {
+      console.warn('[delta] edge references missing node:', edge2);
+      continue;
+    }
+    graphEdges.push(edge2);
+
+    var route = routeEdge(fn, tn, graphNodes);
+    var curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(fn.x, -fn.y, 100),
+      new THREE.Vector3(route.cx, -route.cy, 40),
+      new THREE.Vector3(tn.x, -tn.y, 100)
+    );
+    var curvePts = curve.getPoints(30);
+    var lineGeo = new THREE.BufferGeometry().setFromPoints(curvePts);
+    var lineMat = new THREE.LineBasicMaterial({
+      color: 0xff9800,
+      transparent: true,
+      opacity: 0.0,
+    });
+    var line = new THREE.Line(lineGeo, lineMat);
+    line.userData = { edgeType: 'emergent', defaultOpacity: 0.7, emergent: true };
+    scene.add(line);
+    edgeLines.push(line);
+    edgeCurves.push(curve);
+
+    var labelX = (fn.x + 2 * route.cx + tn.x) / 4;
+    var labelY = -((fn.y + 2 * route.cy + tn.y) / 4 - 8);
+    var lbl = document.createElement('div');
+    lbl.className = 'edge-label active';
+    lbl.style.borderColor = 'rgba(255,152,0,0.6)';
+    if (edge2.verbSvg) {
+      var icon = document.createElement('div');
+      icon.className = 'edge-label-icon';
+      icon.innerHTML = edge2.verbSvg;
+      lbl.appendChild(icon);
+    }
+    var txt = document.createElement('div');
+    txt.className = 'edge-label-text';
+    txt.style.color = '#ef6c00';
+    txt.textContent = edge2.verb || '';
+    lbl.appendChild(txt);
+    var lblObj = new CSS2DObject(lbl);
+    lblObj.position.set(labelX, labelY, 80);
+    lblObj.visible = true;
+    scene.add(lblObj);
+    edgeLabelObjects.push(lblObj);
+
+    // Fade the edge in
+    var startT = performance.now();
+    (function(mat) {
+      function step() {
+        var t = Math.min(1, (performance.now() - startT) / 900);
+        mat.opacity = t * 0.75;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })(lineMat);
+  }
+
+  // Pan camera to the new node
+  if (firstInserted) {
+    setTimeout(function() {
+      setCameraTarget(firstInserted.x, firstInserted.y, 580);
+    }, 250);
+  }
+
+  console.log('[delta] inserted', addedNodes.length, 'node(s),', addedEdges.length, 'edge(s)');
+}
+
+function initQaUI() {
+  qaMessages = document.getElementById('qa-messages');
+  qaInput    = document.getElementById('qa-input');
+  qaSend     = document.getElementById('qa-send');
+  qaPanel    = document.getElementById('qa-panel');
+  qaToggleBtn = document.getElementById('qa-toggle');
+
+  document.addEventListener('keydown', function(e) {
+    var ae = document.activeElement;
+    var inInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+    if (e.key === '?' && !inInput) {
+      e.preventDefault();
+      window.openQaPanel();
+    }
+    if (e.key === 'Escape' && qaPanel && qaPanel.classList.contains('open')) {
+      window.closeQaPanel();
+    }
+  });
+}
+
+async function boot() {
+  const SLUG = "atari_dqn";
+  const base = '/api/dataset/' + SLUG;
+  try {
+    const [graphData, cmdData, subsData, refsData, narrImagesData, subEdgeMapData] = await Promise.all([
+      fetch(base + '/graph.json').then(function(r) { return r.json(); }),
+      fetch(base + '/commands.json').then(function(r) { return r.json(); }),
+      fetch(base + '/subtitles.json').then(function(r) { return r.json(); }),
+      fetch(base + '/refs.json').then(function(r) { return r.json(); }),
+      fetch(base + '/narration_images.json').then(function(r) { return r.ok ? r.json() : { termImages:{}, subTerms:[] }; }).catch(function(){ return { termImages:{}, subTerms:[] }; }),
+      fetch(base + '/sub_edge_map.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function(){ return null; }),
+    ]);
+    window.__narrImages = narrImagesData;
+    window.__narrBase = base;
+    graphNodes          = graphData.nodes;
+    graphEdges          = graphData.edges;
+    clusters            = graphData.clusters;
+    precomputedHierarchy = graphData.precomputedHierarchy;
+    sceneEpisodes       = graphData.sceneEpisodes;
+    duration            = graphData.duration;
+    commands            = cmdData;
+    graphSubs           = subsData;
+    subEdgeMap          = subEdgeMapData;
+    refFormulas         = refsData.formulas;
+    refFigures          = refsData.figures;
+
+    var titleEl = document.getElementById('title');
+    if (titleEl && graphData.title) titleEl.textContent = graphData.title;
+
+    var clipsList = graphData.audioClips || [];
+    for (var ci = 0; ci < clipsList.length; ci++) {
+      var el = document.getElementById(clipsList[ci]);
+      if (!el) continue;
+      // Clear any hardcoded base64 sources from the HTML
+      while (el.firstChild) el.removeChild(el.firstChild);
+      var s = document.createElement('source');
+      s.src = base + '/audio/' + clipsList[ci] + '.wav';
+      s.type = 'audio/wav';
+      el.appendChild(s);
+      el.load();
+    }
+
+    initScene();
+    layoutGraph();
+    renderGraph();
+    zoomToOverview();
+    animate();
+    initQaUI();
+
+    // WebSocket
+    try {
+      var wsUrl = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+      var ws = new WebSocket(wsUrl);
+      window._liveWs = ws;
+      ws.addEventListener('open', function() {
+        console.log('[live] ws open');
+        ws.send(JSON.stringify({ type: 'ready', slug: SLUG }));
+      });
+      ws.addEventListener('message', function(ev) {
+        try {
+          var msg = JSON.parse(ev.data);
+          console.log('[live] recv', msg.type);
+          if (msg.type === 'ack') return;
+          if (msg.type === 'thinking') return;
+          if (msg.type === 'question_svg') {
+            showQuestionSvg(_qaDiagramQuestion, msg.questionSvg);
+            return;
+          }
+          if (msg.type === 'answer' || msg.type === 'navigate_to' || msg.type === 'graph_delta') {
+            onAnswerArrived({
+              type: msg.type,
+              answer: msg.answer || msg.narration || '',
+              route: msg.type === 'answer' ? null : msg.type,
+              nodeId: msg.nodeId,
+              payload: msg.payload,
+              audio: msg.audio,
+              autoResume: msg.autoResume,
+              questionSvg: msg.questionSvg || null,
+            });
+            return;
+          }
+          if (msg.type === 'error') {
+            qaClearThinking();
+            qaAppend('system', '⚠ ' + (msg.message || 'error'));
+            qaPending = false;
+            if (qaSend) qaSend.disabled = false;
+            return;
+          }
+        } catch (e) { console.error('[live] bad message', e); }
+      });
+      ws.addEventListener('close', function() { console.log('[live] ws closed'); });
+      ws.addEventListener('error', function(e) { console.warn('[live] ws error', e); });
+    } catch (e) {
+      console.warn('[live] websocket unavailable:', e);
+    }
+  } catch (e) {
+    console.error('[boot] failed:', e);
+    var sub = document.getElementById('subtitle');
+    if (sub) sub.textContent = 'Boot failed: ' + (e && e.message || e);
+  }
+}
+boot();
+
+
+if (window.parent !== window) {
+  setTimeout(function() { restart(); togglePlay(); }, 2500);
+}
+</script>
+<button id="qa-toggle" onclick="window.openQaPanel && window.openQaPanel()">Ask a question</button>
+<div id="qa-panel">
+  <h4>Ask about the lecture <button class="qa-close" type="button" onclick="window.closeQaPanel && window.closeQaPanel()">×</button></h4>
+  <div id="qa-messages"></div>
+  <form id="qa-form" onsubmit="return window.submitQuestion && window.submitQuestion(event)">
+    <input id="qa-input" type="text" placeholder="e.g. Why scale by √d_k?" autocomplete="off">
+    <button id="qa-send" type="submit">Ask</button>
+  </form>
+</div>
+
+</body></html>

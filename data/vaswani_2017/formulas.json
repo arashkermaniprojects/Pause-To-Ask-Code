@@ -1,0 +1,36 @@
+{
+  "source": "/home/ara/Downloads/Articles/attention_is_all_you_need_vaswani_2017.pdf",
+  "title": "Attention Is All You Need",
+  "formulas": [
+    {
+      "id": "scaled_dot_product_attention",
+      "name": "Scaled Dot-Product Attention",
+      "latex": "\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V",
+      "description": "This formula describes the computation of the attention output using queries, keys, and values."
+    },
+    {
+      "id": "multi_head_attention",
+      "name": "Multi-Head Attention",
+      "latex": "\\text{MultiHead}(Q, K, V) = \\text{Concat}(\\text{head}_1, \\ldots, \\text{head}_h)W_O",
+      "description": "This equation defines how multi-head attention combines multiple attention heads."
+    },
+    {
+      "id": "feed_forward_network",
+      "name": "Feed-Forward Network",
+      "latex": "FFN(x) = \\max(0, xW_1 + b_1)W_2 + b_2",
+      "description": "This formula represents the feed-forward network applied to each position in the encoder and decoder."
+    },
+    {
+      "id": "positional_encoding",
+      "name": "Positional Encoding",
+      "latex": "P_E(pos, 2i) = \\sin\\left(\\frac{pos}{10000^{2i/d_{model}}}\\right), P_E(pos, 2i+1) = \\cos\\left(\\frac{pos}{10000^{2i/d_{model}}}\\right)",
+      "description": "These equations define the sinusoidal positional encodings added to the input embeddings."
+    },
+    {
+      "id": "learning_rate_schedule",
+      "name": "Learning Rate Schedule",
+      "latex": "lrate = d_{model}^{-0.5} \\cdot \\min(step_{num}^{-0.5}, step_{num} \\cdot warmup_{steps}^{-1.5})",
+      "description": "This formula describes the learning rate adjustment during training based on the number of steps."
+    }
+  ]
+}

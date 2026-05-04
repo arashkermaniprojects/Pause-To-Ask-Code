@@ -1,0 +1,36 @@
+{
+  "source": "/home/ara/Downloads/Articles/psychology_marketing_nudges_nature_2023.pdf",
+  "title": "How nudges and marketing frame time preference",
+  "formulas": [
+    {
+      "id": "intertemporal_decision_tradeoff",
+      "name": "Intertemporal decision trade-off",
+      "latex": "U = U_0 + \\frac{U_1}{(1 + r)^t}",
+      "description": "This equation represents the utility from present and future consumption, where U is the total utility, U_0 is the utility from present consumption, U_1 is the utility from future consumption, r is the discount rate, and t is the time period."
+    },
+    {
+      "id": "discount_rate_definition",
+      "name": "Discount rate definition",
+      "latex": "d = \\frac{U_0}{U_1}",
+      "description": "This equation defines the discount rate as the ratio of utility from present consumption to utility from future consumption."
+    },
+    {
+      "id": "value_function_shape",
+      "name": "Value function shape",
+      "latex": "v(x + y) \\text{ vs } v(x) + v(y)",
+      "description": "This illustrates how individuals process multiple outcomes by either integrating or separating them in their value function."
+    },
+    {
+      "id": "pain_avoidance_behavior",
+      "name": "Pain avoidance behavior",
+      "latex": "P = \\text{max}(0, L - G)",
+      "description": "This equation represents the pain experienced (P) as the maximum of zero and the difference between losses (L) and gains (G)."
+    },
+    {
+      "id": "prospect_theory",
+      "name": "Prospect theory value function",
+      "latex": "v(x) = \\begin{cases} x^\\alpha & \\text{if } x \\geq 0 \\\\ -\\lambda (-x)^\\beta & \\text{if } x < 0 \\end{cases}",
+      "description": "This equation describes the value function in prospect theory, where gains and losses are evaluated differently."
+    }
+  ]
+}
