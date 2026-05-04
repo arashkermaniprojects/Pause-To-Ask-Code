@@ -1,0 +1,95 @@
+% Runtime architecture: server, frontend, WS protocol, session.
+\section{Runtime Architecture}
+\label{sec:runtime}
+
+This section describes the runtime in code-path detail: what process serves what file, what messages flow over the WebSocket, and where session state lives.
+The runtime is hosted entirely on \texttt{localhost}; nothing in the critical path requires a network connection except an optional embedding-API fallback invoked once per inserted node.
+
+\subsection{Process Topology}
+
+A single Node.js process (\texttt{\_runtime\_only/backend/server.mjs}) listens on \texttt{localhost:3030} and serves three kinds of traffic:
+an HTTP \texttt{GET~/} that returns a single regenerated \texttt{frontend/index.html} file,
+an HTTP \texttt{GET /api/dataset/<slug>/<file>} that returns any file in the substrate directory with a path-traversal guard,
+and a WebSocket endpoint at \texttt{/ws} that carries the question protocol (Section~\ref{sec:routing}).
+
+The backend imports three agent modules: the dynamic node inserter, the structured SVG renderer, and a TTS wrapper.
+The shared LLM wrapper (\texttt{backend/llm.mjs}) probes a local vLLM endpoint at \texttt{http://127.0.0.1:8000/v1} on the first call and falls back to the OpenAI Chat Completions API for the remainder of the process lifetime if the probe fails.
+
+\subsection{The WebSocket Protocol}
+\label{sec:ws-protocol}
+
+All learner-runtime communication other than file fetches goes over a single WebSocket.
+The frontend sends one of five message types and the backend replies with one of seven:
+
+\begin{table}[h]
+\centering
+\small
+\caption{WebSocket message types. \emph{TX} = client-to-server; \emph{RX} = server-to-client.}
+\label{tab:ws-protocol}
+\footnotesize
+\begin{tabular}{@{}lp{2.6cm}p{4.0cm}@{}}
+\toprule
+\textbf{Dir} & \textbf{Type} & \textbf{Purpose} \\
+\midrule
+TX & \texttt{ready}                       & Initial handshake; carries dataset slug. \\
+TX & \texttt{pause}, \texttt{resume}      & Mirror playback cursor + currentEdge. \\
+TX & \texttt{user\_\allowbreak message}   & Free-text question + cursor + currentEdge. \\
+TX & \texttt{confirm\_\allowbreak add\_\allowbreak to\_\allowbreak graph} & Request persistence of a tentative node by id. \\
+\midrule
+RX & \texttt{ack}                         & Acknowledges the \texttt{ready} message. \\
+RX & \texttt{thinking}                    & Sent before the router responds; UI shows a spinner. \\
+RX & \texttt{answer}                      & Plain text response (rare; routing failure). \\
+RX & \texttt{navigate\_to}                & Existing node matched; carries node id and bridge narration. \\
+RX & \texttt{graph\_delta}                & New node generated; carries node, edges, audio, \texttt{tentative} flag. \\
+RX & \texttt{add\_\allowbreak to\_\allowbreak graph\_\allowbreak result} & Acknowledges a \texttt{confirm\_\allowbreak add\_\allowbreak to\_\allowbreak graph}. \\
+RX & \texttt{error}                       & Routing or generation failed. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The \texttt{tentative} flag on a \texttt{graph\_delta} message is the contract by which the user-consent property is enforced: a tentative node has been generated and shown to the learner but not written to disk, and will be discarded on disconnect unless the learner returns a \texttt{confirm\_add\_to\_graph} message.
+
+\paragraph{Pause, ask, resume.}
+The question flow is pause-driven.
+When the learner submits a question, the frontend sends a \texttt{pause} frame (capturing the current playback cursor and edge index) followed by a \texttt{user\_message} frame carrying the question text.
+Narration halts at the current edge.
+The backend routes the question and replies with either \texttt{navigate\_to} or \texttt{graph\_delta}; the frontend plays the corresponding audio and, on completion, resumes narration from the cursor captured in the earlier \texttt{pause} frame.
+When the answer is a \texttt{navigate\_to} response, the matched existing node becomes a patch point: the bridge narration ties the answer back to that node's position in the graph, and the cursor is restored so the learner returns to the exact point in the lecture where the question was asked.
+
+\subsection{Session State}
+
+Every WebSocket connection creates one \texttt{LiveSession} object (\texttt{session.mjs}).
+The playback cursor (\texttt{currentTime}, \texttt{currentEdge}) is mirrored client-side and relayed on every \texttt{pause}/\texttt{resume}/\texttt{user\_message}; the backend never independently advances time.
+Two graph-extension structures live alongside the cursor.
+The \texttt{delta} object holds session-scoped node and edge insertions generated but not yet confirmed; these are merged into the router's view but never written to disk.
+The \texttt{deltaEmbeddings} dictionary stores 1536-dimensional vectors for those delta nodes so subsequent questions can navigate to them by similarity rather than re-generating.
+The \texttt{pendingEmergent} dictionary holds the full persistable entry for each tentative node, keyed by node id.
+On \texttt{confirm\_add\_to\_graph} the backend calls \texttt{persistEmergentNode()} and replies with an ack.
+On disconnect, the entire session is discarded.
+
+\subsection{The Frontend}
+
+The frontend is a single static HTML file (\texttt{frontend/index.html}, ${\sim}3{,}100$ lines after build injections) that runs the playback loop, the QA panel, and the bottom reference panel.
+Figure~\ref{fig:screenshot-initial} shows the page at first paint.
+
+\paragraph{Playback loop.}
+On boot, the frontend fetches the eight substrate files in parallel, populates global arrays, and waits for Play.
+Playback advances on per-clip \texttt{audio.onended} events; for each new edge, the frontend updates the SPO display (subject in blue, object in orange) and calls \texttt{updateRefPanel(edgeIdx, subIdx)}.
+
+\paragraph{The reference panel.}
+The reference panel is the central rendering surface.
+It draws, in priority order: paper formulae from \texttt{refs.json}; persisted emergent cards from \texttt{emergent\_nodes.json} when the current subtitle is in any node's \texttt{triggerSubs}; Wikipedia images for the active edge's endpoint nodes; paper figures gated by a keyword regex; paper formulae gated by subtitle-text regex; and narration-image cards for terms in the current subtitle.
+Up to all six may co-exist; the layout uses a horizontal flex container.
+Figure~\ref{fig:screenshot-playing} shows the panel during scene 39.
+
+\paragraph{The QA panel.}
+The QA panel is a fixed-width column docked in the upper-right corner with input field, send button, and chat history.
+Submitting a question packages the text plus the current cursor and edge index into a \texttt{user\_message} WebSocket frame.
+Figure~\ref{fig:screenshot-qa-open} shows the panel with a question typed but not yet submitted.
+
+\paragraph{The hidden Three.js layer.}
+The build pipeline regenerates the frontend from a template that originally ran a Three.js force-directed graph.
+In the current UX, this layer is hidden via \texttt{display:none !important} CSS rules.
+The \texttt{display:none} approach was deliberate: removing the Three.js code entirely would diverge the regenerated frontend from the watcher template, which is shared with the upstream pipeline.
+
+\input{figures/fig-screenshots}

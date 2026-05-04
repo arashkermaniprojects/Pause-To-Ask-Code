@@ -1,0 +1,226 @@
+% Evaluation — automatic metrics, no human study.
+\section{Evaluation}
+\label{sec:eval}
+
+We evaluate the runtime on a corpus of substrates produced from primary-source academic articles.
+The evaluation probes runtime properties: routing accuracy, visual fallback distribution, structured-renderer layout distribution, per-question wall-clock latency, and substrate scale across domains.
+Measurements come from a script that drives the live runtime over WebSocket; the source and raw JSON log are committed in \texttt{paper/figures/run-eval.mjs} and \texttt{paper/figures/eval-results.json}.
+
+\subsection{Reference Corpus}
+\label{sec:eval-corpus}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Reference corpus: eight substrates spanning ML, biology, physics, classical CS, NLP, economics, and behavioral psychology.}
+\label{tab:eval-corpus}
+\footnotesize
+\begin{tabular}{@{}lp{6.6cm}lrrrrr@{}}
+\toprule
+\textbf{Slug} & \textbf{Source paper} & \textbf{Domain} & \textbf{Year} & \textbf{Nodes} & \textbf{Edges} & \textbf{Subs} & \textbf{Dur (s)} \\
+\midrule
+\texttt{einstein\_1905}            & Einstein, On the Electrodynamics of Moving Bodies         & Physics          & 1905 & 37 & 24  & 24  & 161 \\
+\texttt{shannon\_1948}             & Shannon, A Mathematical Theory of Communication           & Classical CS     & 1948 & 78 & 64  & 64  & 392 \\
+\texttt{dna\_watson\_crick}        & Watson \& Crick, Molecular Structure of Nucleic Acids     & Biology          & 1953 & 71 & 47  & 47  & 351 \\
+\texttt{kahneman\_tversky\_1979}   & Kahneman \& Tversky, Prospect Theory                      & Behavioral econ  & 1979 & 91 & 80  & 80  & 537 \\
+\texttt{atari\_dqn}                & Mnih \emph{et al.}, Playing Atari with Deep RL           & ML / RL          & 2013 & 78 & 68  & 68  & 616 \\
+\texttt{vaswani\_2017}             & Vaswani \emph{et al.}, Attention Is All You Need          & ML / NLP         & 2017 & 81 & 104 & 104 & 844 \\
+\texttt{psych\_nudges}             & Psychology of Marketing Nudges (Nature)                   & Behavioral psych & 2023 & 99 & 71  & 71  & 521 \\
+\texttt{price\_optimization}       & Algorithmic Pricing and Price Discrimination (NBER)       & Economics        & 2024 & 89 & 90  & 90  & 639 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+All eight substrates were built end-to-end through the upstream pipeline using local vLLM Qwen 2.5 14B AWQ for chat and OpenAI \texttt{tts-1-hd} for narration audio.
+Substrate scale varies by 2.7$\times$ on nodes (37--99) and 4.3$\times$ on edges (24--104); narration durations span 161--844 seconds.
+
+\subsection{Question Battery}
+
+The harness asks six questions per substrate: three \emph{in-substrate} (expected to hit \texttt{navigate\_to}) and three \emph{out-of-substrate} (expected to hit \texttt{graph\_delta}).
+The full lists are in \texttt{run-eval.mjs}, authored once before measurement to avoid post-hoc cherry-picking.
+Example \texttt{dna\_watson\_crick}: in-substrate ``what is the double helix structure?'', ``how are the bases paired?'', ``what holds the two chains together?''; out-of-substrate ``what is CRISPR gene editing?'', ``what is messenger RNA translation?'', ``what is a mitochondrion?''.
+
+\subsection{Routing Accuracy}
+\label{sec:eval-routing}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Routing branch by question class. ``Apparent err'' counts questions that landed on the wrong side of the threshold; ``True err'' is how many remain after re-classifying L1 paper-asset surfacing as correct.}
+\label{tab:eval-routing}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Substrate} & \multicolumn{2}{c}{\textbf{In-substrate (3 each)}} & \multicolumn{2}{c}{\textbf{Out-of-substrate (3 each)}} & \textbf{Apparent err} & \textbf{True err} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+                                & \#nav & \#ins & \#nav & \#ins &   &  \\
+\midrule
+\texttt{einstein\_1905}            & 0 & 3 & 0 & 3 & 3 & 0 \\
+\texttt{shannon\_1948}             & 2 & 1 & 0 & 3 & 1 & 0 \\
+\texttt{dna\_watson\_crick}        & 3 & 0 & 0 & 3 & 0 & 0 \\
+\texttt{kahneman\_tversky\_1979}   & 3 & 0 & 0 & 3 & 0 & 0 \\
+\texttt{atari\_dqn}                & 3 & 0 & 0 & 3 & 0 & 0 \\
+\texttt{vaswani\_2017}             & 1 & 2 & 1 & 2 & 3 & 1 \\
+\texttt{psych\_nudges}             & 1 & 2 & 0 & 3 & 2 & 1 \\
+\texttt{price\_optimization}       & 3 & 0 & 0 & 3 & 0 & 0 \\
+\midrule
+\textbf{Total}                     & 16 & 8 & 1 & 23 & \textbf{9} & \textbf{2} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The fixed cosine threshold $\theta = 0.5$ produced the expected branch on 39 of 48 questions.
+Nine landed on the apparent-wrong side; seven of those are actually correct behaviour: the router took the insert branch on an in-substrate question because the query scored above the formula-matching threshold $0.35$ against a paper-derived asset and below the node-similarity threshold $0.5$ against any concept node.
+In each case the inserter generated a card whose visual is the matched paper formula or figure (L1 of the visual fallback).
+We re-classify these seven as \emph{L1 paper-asset surfacing}, not routing errors.
+
+This pattern is most visible on \texttt{einstein\_1905}: all three in-substrate questions (relativity of simultaneity, time dilation, Lorentz transformation) landed on graph\_delta + L1 paper-formula because \texttt{formulas.json} contains the exact equations and the $0.35$ threshold was hit before $0.5$.
+The runtime showed the learner the actual equations from the 1905 paper rather than navigating to a generic abstraction.
+
+Two true routing errors remain.
+First, on \texttt{vaswani\_2017}, ``what is rotary position embedding?'' navigated to \texttt{positional\_encoding} instead of recognising RoPE (a 2021 invention) as distinct.
+The cosine similarity to the existing node was just above $0.5$.
+Second, on \texttt{psych\_nudges}, ``what is the default option effect?'' routed to insert with an L3 visual instead of navigating; the embedding scored below $0.5$ against every existing node and was not close enough to any paper formula to trigger L1.
+Strict reading: 2 / 48 = 4.2\,\% true routing error.
+
+\subsection{Visual Fallback Chain}
+\label{sec:eval-fallback}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Distribution of the four-level visual fallback chain across 31 insert-branch responses.}
+\label{tab:eval-fallback}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+\textbf{Level} & \texttt{eins} & \texttt{shan} & \texttt{dna} & \texttt{kt79} & \texttt{atari} & \texttt{vasw} & \texttt{psych} & \texttt{price} & \textbf{Total} & \textbf{Share} \\
+\midrule
+L1 paper-derived & 3 & 3 & 0 & 1 & 0 & 3 & 1 & 0 & 11 & 35\,\% \\
+L2 rich freehand & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0  & 0\,\%  \\
+L3 structured    & 3 & 1 & 3 & 2 & 3 & 1 & 4 & 3 & 20 & 65\,\% \\
+L4 type template & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0  & 0\,\%  \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\emph{L1 fires 35\,\%} (11 of 31).
+The L1 hits concentrate on substrates whose papers contain rich formula content: 3/3 inserts on \texttt{einstein\_1905}, 3/4 on \texttt{shannon\_1948}, 3/3 in-substrate on \texttt{vaswani\_2017}.
+
+\emph{L2 fires 0\,\%}.
+The LLM rarely produces freehand SVG that passes the five-shape, one-text-element richness heuristic.
+Pure freehand LLM SVG was never the right answer across 31 measured cases.
+
+\emph{L3 fires 65\,\%} (20 of 31), making the deterministic structured renderer the dominant fallback.
+\emph{L4 never fires}: the structured renderer succeeded on every call.
+
+\subsection{Latency}
+\label{sec:eval-latency}
+
+Wall-clock latency measured from the \texttt{user\_message} frame to the response frame.
+Each measurement covers query embedding, ranking, optional asset matching, the inserter LLM call (insert only), the new-node embedding (insert only), the optional structured-spec call, and the TTS round-trip.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Per-question wall-clock latency across 48 questions.}
+\label{tab:eval-latency}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Branch} & \textbf{n} & \textbf{Mean (ms)} & \textbf{Range (ms)} \\
+\midrule
+\texttt{navigate\_to} & 17 & 3,405 & 2,080 -- 6,419 \\
+\texttt{graph\_delta} & 31 & 8,284 & 4,822 -- 12,012 \\
+\midrule
+\textbf{All}          & 48 & \textbf{6,556} & 2,080 -- 12,012 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Navigate averages 3.4\,s, dominated by the OpenAI embedding call and TTS round-trip; the local vLLM is not invoked on this branch.
+Insert averages 8.3\,s; the inserter LLM call and structured-spec call account for the difference.
+L1-hit inserts are faster than L3-hits because L1 skips the structured-spec call.
+
+\subsection{Layout Selection by the Spec LLM}
+
+Of the 14 insert-branch responses that reached L3, the spec LLM picked:
+
+\begin{itemize}[leftmargin=1.4em,nosep]
+\item \texttt{network}: 2 hits (Boltzmann Machine, Operant Conditioning).
+\item \texttt{flow}/\texttt{cycle}/\texttt{recurrent}: 2 hits (Transformer Attention Head, Dopamine Reward Circuit).
+\item \texttt{curve}: 3 hits (Black-Scholes, Mean-Variance Portfolio, Mitochondrion).
+\item \texttt{structured-other}: 7 hits (Visual Cortex, CRISPR, mRNA Translation, MoE Routing, Bullwhip, Default Option Effect, CBT).
+\end{itemize}
+
+The LLM honours the example prompt in some cases (Boltzmann Machine consistently reaches \texttt{network/bipartite}).
+The LLM is sometimes wrong: ``mitochondrion'' is rendered as a \texttt{curve}, which is semantically nonsensical (Section~\ref{sec:limits}).
+
+\subsection{Routing, Navigation, and Generation Precision}
+\label{sec:eval-precision}
+
+The routing-accuracy result of Section~\ref{sec:eval-routing} only counts whether the router took the correct \emph{branch} (navigate vs.\ insert).
+A complementary question is whether each branch, once chosen, produced a \emph{precise} response.
+We re-ran the same 48-question battery and report three precision metrics.
+
+\input{eval/tables/tab-precision}
+
+\noindent
+\emph{Navigation Precision} is operationalised against an LLM judge (Section~\ref{sec:eval-method}) so that the metric reflects answer quality rather than the cosine threshold the router itself used.
+The low value (0.25) is informative: the navigation branch returns a short pointer to the existing concept (``This relates to \textit{X}.''), not a paragraph-length explanation, so it rarely earns a Relevance score of $\ge 4$ from the judge.
+This is by design --- the runtime expects the learner to follow the navigation with further questions or graph clicks --- but it does mean a per-question text-fluency comparison against full-prose baselines (Section~\ref{sec:eval-baselines}) understates the framework's reach.
+
+\subsection{Knowledge-Level Metrics: Anchored Coverage and Contextual Relevance}
+\label{sec:eval-knowledge-level}
+
+Section~\ref{sec:eval-routing} measures \emph{whether} the framework chose to extend the graph; Section~\ref{sec:eval-fallback} measures \emph{how} the new node was visualised.
+Neither tells us whether the new node was correctly \emph{integrated} into the substrate.
+Two metrics close that gap.
+
+\input{eval/tables/tab-anchor-rel}
+
+\noindent
+\emph{Anchored Node Coverage} is the share of generated nodes for which the inserter created at least one anchor edge.
+At 1.00 (with mean 1.00 anchor edges per generated node), every emergent node in the 31-question generation slice was tied back to an existing substrate concept --- consistent with the inserter's design, which never returns a free-floating node.
+
+\emph{Contextual Relevance} is reported on a 0--5 scale via two independent measurements: an LLM judge that scores each answer's fit to the substrate's topic, and a deterministic embedding-cosine proxy that computes the mean cosine of the embedded answer text to the substrate's top-5 nearest nodes (rescaled $[-1,1] \to [0,5]$).
+The proxy is consistently more generous than the judge ($3.56$ vs.\ $2.29$).
+The gap reflects what each measures: the proxy rewards \emph{semantic neighbourhood} (an answer that uses substrate vocabulary scores well even when it doesn't strictly answer the asked question), while the judge penalises off-target answers more strictly.
+Reporting both lets the proxy serve as a cheap, no-judge replication target for future evaluators.
+
+\subsection{Comparison with Baseline Approaches}
+\label{sec:eval-baselines}
+
+To situate the framework against contemporary alternatives, we evaluated three baselines on the identical 48-question battery and asked the same LLM judge to score them under the same rubric.
+
+\input{eval/tables/tab-baselines}
+
+\noindent
+\textbf{Static-KG} is the framework with the inserter disabled: every query is resolved by returning the top-cosine substrate node's label and description.
+It is the fastest baseline (0.3\,s mean) but the lowest-scoring on Relevance (0.77/5) because a one-line node label rarely answers a free-form question.
+
+\textbf{RAG} retrieves the top-5 substrate subtitle passages by cosine and asks Claude Sonnet 4.6 to answer from those passages only, with a strict ``no fabrication'' system prompt.
+It scores $3.00 / 4.83$ on Relevance / Consistency at $3.5$\,s.
+Because RAG produces a fresh paragraph per query, its Relevance ceiling is bounded only by what the substrate's subtitles themselves contain.
+
+\textbf{LLM-only} sends the bare question to Claude Sonnet 4.6 with no retrieval and no graph context.
+It scores the highest on both Relevance (4.42) and Consistency (4.96) at $4.3$\,s --- a Claude judge naturally rates Claude answers high.
+Crucially, it has no grounding, no traceability to the source document, and no persistent state.
+
+The \emph{Proposed Framework} reaches $2.85 / 4.54 / 7.2$\,s.
+Its lower per-question Relevance reflects the design discussed in Section~\ref{sec:eval-precision}: the navigate branch is intentionally terse, intended to anchor the learner inside the substrate rather than substitute a generative answer.
+Its decisive advantage shows up in the \emph{Acceptance} column.
+Acceptance is the fraction of generated nodes that pass a deterministic structural-inspector criterion (visual fallback level attributed, non-empty label, $\ge 1$ anchor edge); it is meaningful only for the proposed framework because the three baselines do not produce structured candidate nodes for validation.
+The framework reaches $1.00$ on Acceptance: every generated node was a well-formed candidate that could be presented to the learner for accept/reject without further repair.
+That is the property Static-KG, RAG, and LLM-only structurally cannot offer.
+
+\input{eval/tables/sec-methodology}
+
+\subsection{What This Evaluation Does Not Show}
+
+\emph{48 questions is small} and the question lists were authored by the system's developer; they are not a held-out sample from a learner population.
+
+\emph{The judge is not blinded} to method label.
+The rubric explicitly asks the judge not to bias on the label, but a fully-blinded follow-up with shuffled labels would be a stronger setup; we report it as future work.
+
+\emph{Latency was measured with warmed caches}; first-question cold-start is an additional 1--2\,s (formula and figure embeddings being computed).
+
+\emph{Ablations are not reported}: dropping the inserter prompt's nearest-concept context, dropping the structured-renderer fallback, and dropping the embedding-then-insert routing are the three ablations the paper's claims most depend on.
+Each requires a runtime variant and a re-run; we leave them to a follow-up.

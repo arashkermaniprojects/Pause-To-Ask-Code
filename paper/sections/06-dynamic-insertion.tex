@@ -1,0 +1,88 @@
+% Dynamic node insertion: prompt structure, validation, four-level fallback.
+\section{Dynamic Node Insertion}
+\label{sec:insertion}
+
+This section describes \texttt{dynamic-node-inserter.mjs}, which turns a learner question into a fully populated emergent node.
+The contribution here is not the LLM call itself but the validation-and-repair pipeline and the visual fallback chain that together make the output safe to inject into the live runtime DOM.
+
+\subsection{Inputs}
+
+The inserter is called with five arguments: the question text, the current playing concept (may be \texttt{null}), the top-five nearest existing nodes from the embedding rank, and the optional best-matching paper formula and figure assets.
+The current concept is passed for tone, not for biasing the nearest-neighbor search; injecting it into the neighbor list caused every new node to be wired to whatever the lecture was paused on.
+
+\subsection{The Prompt}
+\label{sec:inserter-prompt}
+
+The inserter assembles a single user-role prompt containing:
+
+\begin{enumerate}[leftmargin=1.4em,nosep]
+\item A one-line system role.
+\item The current playing concept (label, description).
+\item The top-five nearest existing concepts (id, label, description).
+\item The chosen paper asset, if any, with an instruction that the system will render it.
+\item The student question.
+\item A JSON schema for the response with seven required fields (\texttt{id}, \texttt{label}, \texttt{description}, \texttt{type}, \texttt{keyPoints}, \texttt{narration}, \texttt{visual}) and one required edge array.
+\item Six rules constraining the response: edge endpoints must reference only nearest-concept ids or the new node's id; at least one edge must connect the new node to a nearest concept; \texttt{type} must be one of six allowed values; for physical objects, use a single large emoji inside an SVG \texttt{<text>} element; no \texttt{origin}, \texttt{emergent}, \texttt{x}, or \texttt{y} fields.
+\end{enumerate}
+
+The call uses temperature \(0.4\), a 700-token output budget, and local vLLM JSON mode if available (with OpenAI \texttt{gpt-4o-mini} fallback).
+
+\subsection{Validation and Repair}
+
+The response is parsed by a tolerant JSON parser (\texttt{parseJsonLoose()}) that strips markdown code fences and leading prose.
+On parse failure the inserter returns null and the router falls back to the stub path.
+On parse success, a six-step validation pass runs:
+the id is normalized to snake\_case lowercase ASCII (empty $\to$ timestamp fallback);
+the label is clamped to 80 characters;
+description, narration, and \texttt{keyPoints} are coerced with defaults;
+the type field is constrained to the allowed enumeration (out-of-vocabulary $\to$ \texttt{concept});
+the visual field is validated as well-formed SVG (must start/end with SVG tags, have width/height, no script tags or \texttt{on*} handlers); failures are replaced by a per-type template (Section~\ref{sec:visuals});
+the edge list is filtered to allowed ids; if no edge touches the new node, a default edge from the top nearest concept to the new node with verb ``raises'' is prepended.
+
+\subsection{The Four-Level Visual Fallback Chain}
+\label{sec:visual-fallback}
+
+The freehand visuals LLMs produce when asked to draw SVG are unreliable: the same model can emit a beautiful labeled bipartite graph for one concept and a single circle with a horizontal line for the next.
+The fallback chain replaces unreliable freehand SVG with deterministic alternatives in four levels.
+
+\paragraph{Level 1 (most preferred): paper-derived asset.}
+If the router selected a matching paper formula, the inserter replaces the visual with \texttt{<div class="emergent-formula" data-latex="...">}, which the frontend renders as KaTeX.
+If a matching paper figure was selected, the inserter replaces the visual with \texttt{<div class="emergent-fig-slot" data-fig="N">}, which the frontend replaces with the base-64 image.
+
+\paragraph{Level 2: rich freehand SVG.}
+If no paper asset was selected and the LLM emitted a visual, the inserter runs a richness heuristic on the SVG string $s$. Let $\mathcal{S}$ denote the set of shape and text element tags
+\[
+\mathcal{S} = \{\textsc{rect, circle, ellipse, line, polyline,}
+\]
+\[
+\textsc{polygon, path, text, use}\},
+\]
+and let $n_{\mathcal{S}}(s)$ count how many tags in $s$ belong to $\mathcal{S}$, and $n_{\text{text}}(s)$ count occurrences of the \textsc{text} tag. We accept $s$ as rich iff
+\begin{equation}
+\textsc{rich}(s) \iff n_{\mathcal{S}}(s) \geq 5 \;\;\wedge\;\; n_{\text{text}}(s) \geq 1.
+\label{eq:richness}
+\end{equation}
+On the measured 48-question battery (Section~\ref{sec:eval-fallback}), L2 fired on 0 of 31 insert-branch responses.
+
+\paragraph{Level 3: deterministic structured renderer.}
+A visual that fails the richness heuristic is replaced by an SVG produced by the structured renderer (Section~\ref{sec:visuals}).
+The renderer takes one additional LLM call (a JSON spec request) and then constructs the SVG deterministically.
+
+\paragraph{Level 4 (least preferred): per-type template.}
+If the structured renderer also fails, the inserter selects a per-type template SVG from a hand-authored library with six entries: \texttt{architecture} (four-layer block diagram), \texttt{algorithm} (diamond flowchart), \texttt{formula} (equation box), \texttt{process} (three circles with arrows), \texttt{data} (stack of cylinders), \texttt{concept} (concentric circles).
+These templates are deliberately generic placeholders.
+The absolute last fallback is a circular question-mark icon.
+
+The order is paper > rich-LLM > structured > template > question-mark, with straight-line code and no retries or self-critique.
+
+\subsection{Outputs}
+
+The inserter returns a four-field object: a fully populated node, the cleaned edge list, the narration string for TTS, and a one-sentence rationale for diagnostic logging.
+The router takes this object, computes the embedding, computes the trigger subtitles, packages everything into the session's pending entry, and sends a \texttt{graph\_delta} to the frontend.
+Figure~\ref{fig:screenshot-emergent} shows the result.
+
+\subsection{No Self-Critique Loop}
+
+We deliberately do not have the inserter critique and regenerate its output.
+Self-critique is unbounded in cost (a stuck loop can spend arbitrary tokens), produces hard-to-debug failure modes, and gives no measurable quality lift on the cases we tested.
+The fixed-decomposition fallback chain is bounded (at most three LLM calls: inserter, structured spec, embedding), legible, and degrades gracefully with no possibility of an infinite loop.

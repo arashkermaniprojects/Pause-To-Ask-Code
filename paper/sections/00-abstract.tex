@@ -1,0 +1,12 @@
+% Abstract: leads with the knowledge-graph contribution.
+\begin{abstract}
+We present a runtime architecture for interactively extending knowledge graphs extracted from individual academic articles.
+A build-time pipeline constructs a typed concept graph, per-edge narration, and paper assets from one article, producing a fixed bundle we call the \emph{substrate}.
+A runtime, hosted in a learner's browser and backed by a local Node.js server, consumes the substrate as narration-synchronized contextual visuals and responds to free-form user questions by either navigating to an existing concept node (when the question embedding lies within a fixed cosine threshold of the node) or generating a new concept node, edges, narration, and a structured visual diagram via a local 14B-parameter language model.
+New nodes are anchored to the subtitles whose underlying edges touch the question's two nearest existing concepts, giving every emergent node a semantically meaningful position in the original graph.
+Generated nodes are shown as tentative cards and become permanent only when the user explicitly confirms persistence; unconfirmed nodes are discarded on disconnect, preserving graph quality against exploratory queries.
+Every multi-call subsystem is a fixed-decomposition pipeline with deterministic fallbacks; there are no autonomous reasoning loops.
+Visual diagrams are \emph{programmed}, not generated: the language model emits a small JSON layout specification, and a deterministic 9-layout SVG engine constructs the SVG from that specification.
+We describe the architecture, document the eleven-script build pipeline and the eight-file runtime backend, enumerate every model, port, and external API the system contacts, and report runtime characteristics on a reference corpus of eight substrates spanning 119 years of intellectual history (Einstein 1905 through 2024).
+The contribution is an architectural pattern: the substrate-and-runtime split decouples expensive offline graph construction from cheap, query-driven, locally-hosted graph extension, keeps every reasoning step legible, and gives the user explicit control over what enters the persisted graph.
+\end{abstract}

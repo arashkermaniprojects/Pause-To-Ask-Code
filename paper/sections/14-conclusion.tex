@@ -1,0 +1,19 @@
+% Conclusion: short, restate the thesis.
+\section{Conclusion}
+\label{sec:conclusion}
+
+We described a runtime that takes a fixed bundle of files produced by an offline paper-extraction pipeline and turns it into an interactive learning environment in which the learner can ask questions about content the original article does not cover.
+The runtime decides between navigating to an existing concept and generating a new one with a single cosine-similarity threshold.
+It generates new concepts by calling a local 14B-parameter model with a structured prompt.
+It falls through a four-level visual chain (paper-derived $\to$ rich freehand SVG $\to$ structured renderer $\to$ type template) so that visual quality never depends on how the LLM happened to draw.
+It anchors generated concepts to subtitles in the lecture by intersecting the question's two top semantic neighbors with the precomputed subtitle--edge alignment.
+It persists generated concepts to disk only when the learner clicks an explicit confirmation button.
+Every multi-LLM-call subsystem is a fixed-decomposition pipeline; none contains an autonomous agent loop.
+
+The contribution is an architectural pattern: the substrate-and-runtime split keeps expensive offline content authoring separate from cheap, learner-driven, locally-hosted runtime extension; keeps every reasoning step legible enough that the runtime can be operated on by a single engineer; and gives the learner the final say on what enters their personal knowledge graph.
+We leave application to non-machine-learning articles, multi-learner classroom deployments, and longitudinal studies of generated-node retention as future work.
+
+\section*{Acknowledgment}
+
+The author thanks the anonymous reviewers for their comments.
+This work used AI-assisted tools (OpenAI GPT and Anthropic Claude) for language editing during manuscript preparation; all design decisions, source code, and analysis are solely the work of the author.

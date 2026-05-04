@@ -1,0 +1,116 @@
+% System overview — substrate-and-runtime split, table of stages, entry-point commands.
+\section{System Overview}
+\label{sec:overview}
+
+Figure~\ref{fig:pipeline} shows the end-to-end architecture.
+The system is composed of two cleanly separated halves: a build-time pipeline (top) that authors a fixed bundle of files (the \emph{substrate}) once per article, and a runtime (bottom) that consumes the substrate, plays it back as narration-synchronized visuals, and extends it on demand in response to learner questions.
+The substrate is the only contract between the two halves.
+No build-time component reads runtime state, and no runtime component modifies the substrate except through a single explicit user-consent persistence path (Section~\ref{sec:anchoring}).
+
+\subsection{The Substrate}
+
+For each article, the build pipeline produces a directory \texttt{data/<slug>/} containing:
+\begin{itemize}[leftmargin=1.4em,nosep]
+\item \texttt{graph.json} --- typed concept nodes, directed edges with verbs, scene episodes, precomputed Louvain hierarchy, total duration, audio clip identifiers.
+\item \texttt{embeddings.json} --- one 1536-dimensional vector per node, computed via OpenAI's \texttt{text-embedding-3-small}.
+\item \texttt{subtitles.json} --- one closed-caption entry per narrated edge.
+\item \texttt{refs.json} --- paper figures as base64-encoded PNGs plus metadata.
+\item \texttt{formulas.json} --- numbered \LaTeX{} formulae extracted from the source PDF.
+\item \texttt{audio/ea-N.wav} --- one pre-generated narration clip per edge (68 clips, 616~s for the reference dataset).
+\item \texttt{narration\_images.json} and \texttt{wiki/} --- contextual Wikipedia and structured-SVG illustrations for technical terms.
+\item \texttt{sub\_edge\_map.json} --- array whose $i$-th element is the edge index that subtitle $i$ narrates.
+\end{itemize}
+
+\subsection{Origin of the Narration}
+\label{sec:narration-origin}
+
+The natural-language narration is derived from the article, not from the triples. The pipeline runs:
+
+\begin{enumerate}[leftmargin=1.4em,nosep]
+\item \textbf{Article text} (PDF or plain text) is the input.
+\item \textbf{Scene planning}: an LLM reads the article and produces a 12--24 scene outline.
+\item \textbf{Per-scene narration}: for each scene, an LLM writes a 3--4 sentence narration grounded in the source passages. \emph{This is the step at which natural language is born --- from article text, not triples.}
+\item \textbf{Per-sentence SPO extraction}: a second LLM call parses each narration sentence into typed concept nodes and (subject, verb, object) triples. The graph is \emph{compiled from the narration}.
+\item \textbf{Graph compilation and source-text alignment}: triples are aggregated and aligned back to the article text via tokenization, stemming, and positional scoring.
+\item \textbf{Per-edge narration regeneration}: for each edge, the LLM writes one final sentence. If alignment is strong (at least 30\,\% of triples match the source above threshold), the sentence is grounded in the matched passage. Otherwise, it is generated from the SPO triple alone.
+\item \textbf{TTS} converts the per-edge sentences into audio clips.
+\end{enumerate}
+
+The graph is an ordering-and-routing layer that decides what to narrate and in what sequence, not the source of language under normal operation.
+The runtime, when generating a new node in response to a learner question, performs a degenerate single-edge version of the same fallback path: the inserter writes narration grounded in the question text and the chosen anchor concepts (Section~\ref{sec:insertion}).
+
+\subsection{The Build Pipeline at a Glance}
+
+The canonical build pipeline is a sequence of eleven Node.js scripts, none invoked at runtime.
+Table~\ref{tab:build-stages} lists the stages in canonical invocation order.
+Five stages are mandatory; the rest are optional enrichments.
+The build pipeline is not the contribution of this paper; the substrate is, for our purposes, an input.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Build-time pipeline stages in canonical invocation order. M = mandatory; O = optional. Counts are typical for the reference dataset (78 nodes, 68 edges, 68 subtitles).}
+\label{tab:build-stages}
+\footnotesize
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{4.4cm}p{2.8cm}p{3.1cm}cp{3.0cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Script} & \textbf{Inputs} & \textbf{Outputs} & \textbf{M/O} & \textbf{LLM/API calls} \\
+\midrule
+1  & \texttt{extract-\allowbreak watcher.mjs}              & watcher HTML       & graph, subtitles, refs, audio, frontend  & M & 0 \\
+2  & \texttt{embed-\allowbreak dataset.mjs}                & graph              & embeddings ($78\times1536$)               & M & 1 batch \\
+3  & \texttt{extract-\allowbreak formulas.mjs}             & PDF                & formulas                                  & M & 1 \\
+4  & \texttt{generate-\allowbreak spo-\allowbreak sentences.mjs}     & graph              & spo\_sentences                            & O & 7 batches \\
+5  & \texttt{filter-\allowbreak subtitles.mjs}             & subtitles          & subtitles (cleaned)                       & O & 5 batches \\
+6  & \texttt{align-\allowbreak subs-\allowbreak to-\allowbreak edges.mjs}      & subtitles, graph   & sub\_edge\_map                           & M & 0--1 per ambig sub \\
+7  & \texttt{fetch-\allowbreak wiki-\allowbreak images.mjs}          & graph              & wiki\_assets, wiki/                       & O & 2--3 per node + Wikipedia \\
+8  & \texttt{fetch-\allowbreak narration-\allowbreak images.mjs}     & subtitles          & narration\_images, wiki/                  & O & 1 per sub + Wikipedia \\
+9  & \texttt{enrich-\allowbreak narration-\allowbreak visuals.mjs}   & narration\_images  & narration\_images (VLM-scored)            & O & 1 VLM + 1 LLM per term \\
+10 & \texttt{fix-\allowbreak svg-\allowbreak layout.mjs}              & wiki/*.svg         & same files (in place)                     & O & 0 \\
+11 & \texttt{inspect-\allowbreak svgs.mjs}                  & wiki/*.svg         & same files (regenerated if score $<7$)    & O & 1--3 per SVG \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{The Runtime}
+\label{sec:overview-runtime}
+
+The runtime is a single Node.js process serving HTTP and WebSocket on \texttt{localhost:3030}, plus a single static HTML file delivered to the learner's browser.
+The backend is composed of eight files:
+\begin{description}[leftmargin=1.4em,style=nextline,nosep]
+\item[\texttt{server.mjs}] HTTP and WebSocket dispatcher.
+\item[\texttt{router.mjs}] Question routing: embeds the query, ranks existing nodes, and dispatches to navigate-to or generate-new based on a fixed cosine threshold.
+\item[\texttt{datasets.mjs}] Caching layer over substrate files; merges persisted emergent nodes at read time.
+\item[\texttt{session.mjs}] Per-connection state; tracks playback cursor, session-scoped delta nodes, and pending emergent nodes awaiting confirmation.
+\item[\texttt{agents/dynamic-node-inserter.mjs}] LLM prompt construction, validation, and the four-level visual fallback chain.
+\item[\texttt{agents/concept-svg-renderer.mjs}] The two-step structured-visual pipeline.
+\item[\texttt{agents/tts-agent.mjs}] Narration audio via OpenAI \texttt{tts-1-hd}.
+\item[\texttt{../../backend/llm.mjs}] Shared LLM wrapper; probes a local vLLM server first and falls back to OpenAI on probe failure.
+\end{description}
+
+The frontend is a single HTML file (regenerated from the watcher template by the build pipeline) that runs the playback loop, the QA panel, and the bottom reference panel.
+The original Three.js graph layer is hidden via \texttt{display:none}; the textual SPO display plus the bottom reference panel was less visually busy than the 3D graph for learners reading along with audio narration (see Section~\ref{sec:challenges}).
+
+\subsection{Reproducibility Entry Points}
+
+\begin{lstlisting}[language=bash]
+# 1. Build the substrate from a watcher HTML
+node scripts/extract-watcher.mjs \
+  /path/to/atari_dqn_watcher.html \
+  atari_dqn "Playing Atari with DRL"
+
+# 2. Compute node embeddings (requires OPENAI_API_KEY)
+LIVE_LLM_BACKEND=openai \
+  node scripts/embed-dataset.mjs atari_dqn
+
+# 3. Extract paper formulas (requires PDF + pdftotext)
+LIVE_LLM_BACKEND=openai \
+  node scripts/extract-formulas.mjs paper.pdf atari_dqn
+
+# 4. Start the runtime
+npm start
+# -> http://localhost:3030
+\end{lstlisting}
+
+The watcher HTML is produced by an upstream pipeline (the companion TextVis 3D project) and is the only input the present repository does not generate; we treat it as a substrate input.
+
+\input{figures/fig-pipeline}

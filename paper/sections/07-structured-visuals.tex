@@ -1,0 +1,92 @@
+% Structured visual rendering — the 9-layout deterministic SVG engine.
+\section{Structured Visual Rendering}
+\label{sec:visuals}
+
+This section describes \texttt{concept-svg-renderer.mjs}, which turns a concept into a structured SVG diagram in two steps: a single LLM call that produces a small JSON layout specification, and a deterministic renderer that emits the SVG from the spec.
+
+\subsection{Programmed, Not Generated}
+\label{sec:programmed-not-generated}
+
+Diagrams are \emph{programmed}, not generated.
+A naive baseline would ask the LLM to emit raw SVG or to call a generative image model.
+Freehand LLM SVG is high-variance (the same prompt produces very different outputs) and silently bad; generative image models produce opaque pixels that cannot be inspected or edited.
+
+We ask the LLM to produce only structured intent (a few-field JSON object describing the layout type and its data) and let deterministic code handle the SVG generation.
+The LLM decides \emph{what} to draw (``render a Boltzmann machine as a bipartite network with four visible and three hidden units''); code decides \emph{how} to draw it.
+A 4-bit-quantized 14B model is good at picking the layout type and supplying data fields, but is not good at hand-drawing a clean diagram.
+
+\paragraph{Consequences.}
+\emph{Inspectability:} every visual decision traces back to either a field in the JSON spec or a line in one of the nine renderers. No opaque pixel buffer at any point.
+\emph{Consistency:} the deterministic renderer guarantees every diagram of the same layout type has identical visual grammar (same colors, fonts, arrowhead style, label conventions). Two diagrams from the same spec are byte-identical.
+\emph{Modifiability:} editing the JSON spec and re-rendering changes layout and content; editing the SVG markup directly changes visual treatment.
+
+\subsection{The Spec Prompt}
+
+\texttt{getStructuredSpec(\{term, hint\})} takes a concept name and an optional hint and asks the LLM to produce a single JSON object.
+The prompt enumerates the nine available layout types and tells the model to prefer topology-bearing types (network, curve, layers) over text-in-boxes types (flow, definition, compare) when applicable.
+Example pairings include ``Boltzmann machine $\to$ network/bipartite, Hopfield $\to$ network/complete, MLP $\to$ network/feedforward, LSTM $\to$ network/recurrent, sigmoid $\to$ curve, AlexNet $\to$ layers, backpropagation $\to$ flow, RL agent--environment $\to$ cycle, Bellman equation $\to$ formula''.
+The response is constrained to JSON mode at temperature 0.2, with a 500-token output budget.
+
+\subsection{The Nine Layout Types}
+\label{sec:layouts}
+
+Table~\ref{tab:layouts} summarizes the nine layout types and their schemas.
+All renderers share a $500 \times 320$ canvas with a serif title and sans-serif caption, and use a five-color palette (\texttt{\#2196F3}, \texttt{\#FF9800}, \texttt{\#4CAF50}, plus derived fills).
+All renderers escape XML and generate per-render unique \texttt{<defs>} marker ids.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{The nine structured layout types, their schema fields, and an example concept for each.}
+\label{tab:layouts}
+\begin{tabular}{@{}p{1.7cm}p{1.6cm}p{6.6cm}p{4.5cm}@{}}
+\toprule
+\textbf{Type} & \textbf{Variant} & \textbf{Schema fields beyond \texttt{type}, \texttt{title}, \texttt{caption}} & \textbf{Example concept} \\
+\midrule
+flow         & --             & \texttt{steps:[\{label,description\}]} (max 5)               & Backpropagation \\
+cycle        & --             & \texttt{steps:[\{label\}]} (max 6)                            & RL agent--environment loop \\
+hierarchy    & --             & \texttt{root, children:[\{label\}]} (max 5)                 & Types of optimizers \\
+formula      & --             & \texttt{latex, variables:[\{symbol,meaning\}]} (max 4)        & Bellman equation \\
+definition   & --             & \texttt{definition, properties:[string]} (max 4)              & Stochastic gradient descent \\
+compare      & --             & \texttt{left:\{label,points\}, right:\{label,points\}}        & Q-learning vs.\ SARSA \\
+\midrule
+network      & bipartite      & \texttt{left:\{count,label\}, right:\{count,label\}}          & Boltzmann machine, RBM \\
+network      & complete       & \texttt{count}                                                & Hopfield network \\
+network      & feedforward    & \texttt{layers:[\{count,label\}]} (max 6 layers)             & Multilayer perceptron \\
+network      & recurrent      & \texttt{count}                                                & RNN, LSTM, GRU \\
+\midrule
+curve        & function       & \texttt{function $\in$ \{sigmoid, relu, tanh, step, linear, softplus, gaussian, exponential, log\}, xLabel?, yLabel?} & Sigmoid, ReLU, tanh \\
+\midrule
+layers       & --             & \texttt{layers:[\{label,units\}]} (max 7)                    & AlexNet, DQN architecture \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Network topologies.}
+The four \texttt{network} variants render the actual graph structure, not a text-in-box surrogate.
+\texttt{bipartite} draws two columns of circles connected by all-pairs edges (canonical RBM depiction); \texttt{complete} arranges $n$ nodes on a circle and draws all $n(n-1)/2$ edges (Hopfield); \texttt{feedforward} draws $L$ vertical columns with all-to-all edges between consecutive layers (MLP); \texttt{recurrent} draws a horizontal row with sequential arrows, self-loops, and time labels (unrolled RNN).
+
+\paragraph{Function curves.}
+The \texttt{curve} renderer is a 2D plot built from a hard-coded function table (expression, x-domain, y-range, evaluator).
+The renderer samples at 80 points, clamps, projects to pixel coordinates, and emits a \texttt{<polyline>} with axis lines, tick labels, and optional caption.
+Because the function table is a hard-coded enumeration, the LLM cannot hallucinate a malformed function expression.
+
+\paragraph{Stacked layers.}
+The \texttt{layers} renderer draws a horizontal row of trapezoidal-fronted slabs whose heights are proportional to the logarithm of the layer's neuron count.
+Log scale ensures a 16{,}384-unit input layer does not dwarf a 64-unit output layer.
+
+\paragraph{The five conventional layouts.}
+\texttt{flow}, \texttt{cycle}, \texttt{hierarchy}, \texttt{formula}, \texttt{definition}, and \texttt{compare} renderers were ported into the runtime from a separate offline script.
+The renderers are deterministic: the same spec produces byte-identical SVG, so visual quality lives entirely in the spec generator's prompt.
+
+\subsection{When the Renderer Is Invoked}
+
+The structured renderer is invoked by the inserter as level 3 of the visual fallback chain.
+On the measured 48-question battery (Section~\ref{sec:eval-fallback}), 20 of 31 insert-branch responses (65\,\%) used the structured renderer; 11 of 31 (35\,\%) matched paper-derived assets at level 1; levels 2 and 4 both fired 0 times.
+The structured renderer is therefore the dominant emergent-visual path when no paper asset matches.
+
+\subsection{Cost and Latency}
+
+The renderer adds exactly one LLM call per emergent insertion in the worst case, with a 500-token output budget at temperature 0.2.
+Deterministic rendering is constant-time string assembly with no I/O.
+Insert-branch latency averages 8.3\,s (4.8--12.0\,s range), compared to 3.4\,s for navigate (Section~\ref{sec:eval-latency}).

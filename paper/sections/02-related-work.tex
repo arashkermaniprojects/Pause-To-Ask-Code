@@ -1,0 +1,73 @@
+% Related work — concise, engineering-focused.
+\section{Related Work}
+\label{sec:related}
+
+Our work sits at the intersection of four sub-areas: knowledge-graph construction from documents, runtime extension of concept graphs via language models, paper-to-visualization pipelines, and local-first inference on consumer hardware.
+
+\subsection{Knowledge-Graph Construction from Documents}
+\label{sec:rw-kg}
+
+Xu \emph{et al.}~\cite{xu2024llm_ie_survey} survey how generative LLMs unify named-entity recognition, relation extraction, and event extraction under a single prompted-generation framework.
+Modern surveys of large-scale knowledge graphs are given in~\cite{hogan2021knowledge,ji2022survey,zhong2024kg_survey}.
+The substrate our runtime consumes is built by LLM-based extraction~\cite{kermani2026textvis}; the runtime itself performs a degenerate single-node version of it on demand for question-driven node insertion.
+
+\paragraph{Where we sit in this lineage.}
+Our system is \emph{knowledge-graph-shaped, not ontology-shaped}.
+Each node is a typed concept (drawn from a six-class shallow vocabulary --- architecture, algorithm, formula, process, data, concept), and each edge is a directed (subject, verb, object) triple with a verb drawn from a small typed taxonomy (containment, use, production, contrast relations).
+The runtime performs no formal symbolic reasoning over this graph: no description logic, no transitive-closure reasoning, no consistency check, no alignment to an external ontology (DBpedia, Wikidata, SUMO, schema.org), and no class-subclass inference.
+The router consults the graph in only two ways: it ranks nodes by embedding cosine similarity (Section~\ref{sec:routing}), which uses only label, description, and key-points text, ignoring the verb taxonomy; and it computes trigger subtitles via simple edge-incidence on the top two anchor nodes (Section~\ref{sec:anchoring}).
+This is a deliberate design choice: a flat labeled graph plus dense embeddings is debuggable, has no inference cascades to manage, and works on any single article without the per-domain ontology-engineering investment formal-ontology approaches demand.
+
+\subsection{Automated Paper-to-Visualization Pipelines}
+\label{sec:rw-paper-vis}
+
+ScholarPhi~\cite{head2021augmenting} and the Semantic Reader Project~\cite{lo2023semantic} augment scientific PDFs with definitions and inline annotations, preserving the linear-document layout.
+LinkQ~\cite{li2024linkq} uses an LLM to translate natural-language questions into SPARQL queries against an existing knowledge graph and visualizes the results.
+The companion TextVis pipeline~\cite{kermani2026textvis} extracts a knowledge graph from a single article and renders it as a cinematic 3D Blender video with synchronized narration.
+Our system shares the substrate with the TextVis pipeline---we consume the same \texttt{graph.json}, \texttt{subtitles.json}, \texttt{refs.json}, and per-edge audio files---but produces an interactive browser-based runtime in which the substrate is no longer immutable.
+
+\subsection{Language Models for Graph Extension and Retrieval-Grounded Generation}
+\label{sec:rw-llm-kg}
+
+Large language models~\cite{brown2020language,openai2023gpt4,touvron2023llama,qwen2_5_2024} are increasingly used both to construct and to extend knowledge graphs.
+Retrieval-augmented generation~\cite{lewis2020rag} grounds a generative model on a small fixed corpus; our system is conceptually adjacent but grounds the LLM on a structured graph of typed concepts and edges rather than on text passages, with embedding lookup as the retrieval step and a constrained generator as the inserter.
+In contrast to RAG, the generator's output is itself persisted back into the graph (subject to explicit user consent), so the knowledge base grows at query time rather than remaining a fixed retrieval corpus.
+Kasneci \emph{et al.}~\cite{kasneci2023chatgpt} review the broader deployment context of LLMs in learner-facing systems, including hallucination and data-sovereignty risks that motivate our local-first stack.
+
+\subsection{Local-First and Sovereignty-Preserving Computing}
+\label{sec:rw-local}
+
+vLLM~\cite{kwon2023vllm} introduced PagedAttention, dramatically improving throughput on long-context generation.
+AWQ~\cite{lin2024awq} and similar 4-bit quantization techniques shrink the memory footprint of 14B-parameter models to fit on a single consumer GPU.
+Contrastively pre-trained text embeddings~\cite{neelakantan2022textemb} make 1536-dimensional dense vector representations cheap to compute and serve.
+For educational deployment, local execution matters for data sovereignty (learner questions do not leave the device), bounded marginal cost, and offline operation.
+Our runtime is local-first: the only mandatory cloud dependency is the embedding API, which can be replaced by an open-weight encoder in a future revision.
+
+\subsection{Positioning}
+\label{sec:rw-positioning}
+
+Table~\ref{tab:positioning} situates our system relative to contemporary alternatives along five axes: substrate-level grounding, runtime extensibility, visual deterministic rendering, local-first execution, and explicit user consent for persistence.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Positioning of the substrate-and-runtime architecture relative to representative contemporary systems.}
+\label{tab:positioning}
+\begin{tabular}{@{}p{4.0cm}ccccc@{}}
+\toprule
+\textbf{System} & \textbf{Document} & \textbf{Runtime} & \textbf{Deterministic} & \textbf{Local-} & \textbf{Explicit} \\
+                & \textbf{Grounded}  & \textbf{Extensible} & \textbf{Visuals}        & \textbf{First}  & \textbf{Consent}  \\
+\midrule
+ScholarPhi~\cite{head2021augmenting}                & \checkmark & --        & --        & --        & N/A       \\
+Semantic Reader~\cite{lo2023semantic}              & \checkmark & --        & --        & --        & N/A       \\
+LinkQ~\cite{li2024linkq}                            & --        & \checkmark & --        & --        & --        \\
+TextVis 3D~\cite{kermani2026textvis}                & \checkmark & --        & \checkmark & --        & N/A       \\
+ChatGPT-as-tutor~\cite{kasneci2023chatgpt}          & --        & \checkmark & --        & --        & --        \\
+RAG over textbooks~\cite{lewis2020rag}              & \checkmark & --        & --        & varies    & --        \\
+\midrule
+\textbf{This work}                                  & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+We do not claim novelty on any single axis; we claim that the combination enables a learner to ask questions of a single article in a way that is grounded, extensible, legible, private, and reversible.

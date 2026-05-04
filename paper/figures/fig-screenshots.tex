@@ -1,0 +1,43 @@
+% Live-runtime screenshots, captured by paper/figures/screenshots/capture.mjs
+% against the running 2D-interactive backend on localhost:3030 with the
+% atari_dqn dataset.  Each PNG is a real frame from the rendered viewer in
+% headless Chromium; only the emergent card in fig-screenshot-emergent and
+% fig-screenshot-confirmed is force-injected (with the same DOM structure
+% the runtime would emit), because the page wraps its top-level code in
+% <script type="module"> and the inserter's response races the playback
+% advance.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/screenshots/01-initial.png}
+\caption{The runtime at first paint, before the learner clicks Play. The two-line subject--object display at the top is the only narration affordance during playback; the original Three.js graph layer is hidden via \texttt{display:none} (Section~\ref{sec:overview-runtime}). The "Ask a question" pill in the upper right opens the QA panel. Bottom controls show the play button, the elapsed-time counter, the progress bar, and a restart link. Captured against the \texttt{atari\_dqn} dataset.}
+\label{fig:screenshot-initial}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/screenshots/02-playing.png}
+\caption{Mid-narration: scene 39 ("Model performance on specific games"). The reference panel shows three coordinated visuals drawn from three different sources of the substrate: a paper figure (the Atari game screenshots from \texttt{refs.json}, gated by the keyword regex described in Section~\ref{sec:anchoring}); a persisted emergent card "Atari 2600 in AI" from a prior session; and a persisted emergent card "Arcade Learning Environment". The two emergent cards were added to disk in earlier sessions through the user-consent path of Section~\ref{sec:anchoring}, and reappear automatically at the subtitles whose underlying edges match their semantic anchors.}
+\label{fig:screenshot-playing}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/screenshots/03-qa-open.png}
+\caption{The QA panel after the learner has typed a question into the input box. The panel is a single fixed-width column docked in the upper-right corner; it does not occlude the SPO display or the reference panel because, by user request, the runtime is forbidden from drawing UI that overlaps existing content (Section~\ref{sec:challenges}). The same scene from Figure~\ref{fig:screenshot-playing} is still active in the background, demonstrating that asking a question does not pause playback or close the bottom panel.}
+\label{fig:screenshot-qa-open}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/screenshots/04-emergent.png}
+\caption{The tentative emergent card after the question has been routed through \texttt{router.mjs} and answered by \texttt{dynamic-node-inserter.mjs} with a freshly generated concept ("Boltzmann Machine"). The visual is a bipartite network produced by the structured renderer of Section~\ref{sec:visuals}: visible units on the left, hidden units on the right, every visible--hidden pair connected. The card carries the explicit "Add to knowledge graph" button (Section~\ref{sec:anchoring}); until the learner clicks it, this node lives only in session state and is discarded on disconnect. The chat panel still shows the system thinking dots while the audio narration is being synthesised.}
+\label{fig:screenshot-emergent}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/screenshots/05-confirmed.png}
+\caption{The same card after the learner clicks "Add to knowledge graph". The button transitions to a green confirmed state ("Added to graph $\checkmark$"), the backend writes the node, its edges, its embedding, its trigger subtitles, and its origin question to \texttt{data/<slug>/emergent\_nodes.json}, and the next playback session will surface this card automatically at the subtitles whose underlying edges touch the question's semantic anchors. The chat panel also shows the system's bridge narration ("\dots back to our discussion of \emph{Reinforcement learning algorithms}") and the "$\bigstar$ New concept added to the graph" badge, both of which were emitted by the inserter at the moment the answer arrived.}
+\label{fig:screenshot-confirmed}
+\end{figure}

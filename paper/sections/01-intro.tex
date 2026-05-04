@@ -1,0 +1,46 @@
+% Introduction: motivation, thesis, contributions list, paper roadmap.
+\section{Introduction}
+\label{sec:intro}
+
+Knowledge graphs extracted from individual documents have emerged as a structural representation that decouples a document's content from its linear presentation.
+Two lines of recent work exploit this structure.
+Paper-to-visualization pipelines~\cite{head2021augmenting,lo2023semantic,kermani2026textvis} construct a typed concept graph from a single article and render it as annotated overlays or animated scenes.
+Conversational systems built on large language models (LLMs)~\cite{kasneci2023chatgpt} answer free-form questions about arbitrary text.
+The first imposes structure on what the document \emph{contains} but cannot grow beyond it; the second answers questions about what the document \emph{does not} but grounds those answers in the model's training corpus rather than in the document itself.
+Neither, in isolation, lets a user interrogate a single article through its own extracted graph and extend that graph when a question falls outside it.
+
+This paper describes an architecture that combines the two.
+The system takes the structured substrate produced by an offline paper-to-graph pipeline---a knowledge graph, per-edge narration audio, paper figures, and \LaTeX{} formulae---and serves it through an interactive runtime in which the learner watches narration-synchronized visuals and can interrupt at any moment to ask a question.
+The interaction is pause-driven: when the learner submits a question, playback halts at the current edge, the runtime answers, and narration resumes from exactly where it stopped.
+If the question is semantically close to an existing concept node, the system attaches the answer to that node as a patch point in the graph and narrates a short bridge that ties the answer back to the ongoing lecture.
+If no existing node matches above a fixed cosine-similarity threshold, the runtime calls a local 14-billion-parameter language model to generate a new concept node, two or three connecting edges, a one-paragraph narration, and a small structured visual diagram.
+The learner sees the new concept rendered as a tentative card with an explicit \emph{add-to-knowledge-graph} button that, when clicked, persists the new node to disk.
+
+The contribution is an architectural pattern: a clean separation between (i)~an offline \emph{substrate} produced once per article by a fixed-decomposition build pipeline, and (ii)~an online \emph{runtime} that consumes the substrate, narrates it, fields questions about it, and---when the learner approves---extends it.
+Building the substrate is expensive (tens of LLM calls, several minutes of wall-clock time per article), but it is content-authoring work that happens once per article.
+Answering a learner's question is cheap (fewer than ten LLM calls) and happens many times, ideally without sending the learner's questions to a third-party API.
+The split lets each side be optimized independently: the build pipeline can spend a budget an interactive system never could, and the runtime runs entirely against a local model with one optional embedding-API fallback.
+
+\subsection*{Contributions}
+
+\begin{enumerate}[leftmargin=1.4em,nosep]
+\item \textbf{The substrate-and-runtime architecture (Section~\ref{sec:overview}).} A clean split between an offline build pipeline that emits a fixed bundle of files (knowledge graph, embeddings, paper formulae, figures, per-edge audio) and a runtime that consumes that bundle without modifying it, except through an explicit user-consent persistence path.
+\item \textbf{An embedding-then-insert question router (Section~\ref{sec:routing}).} A deterministic two-branch routing policy that uses a single cosine-similarity threshold to decide between navigating to an existing node and generating a new one.
+\item \textbf{A four-level visual fallback chain (Section~\ref{sec:insertion}).} The dynamic node inserter prefers paper-derived assets (matched \LaTeX{} formula or paper figure) over freehand LLM-drawn SVG, prefers richness-validated freehand SVG over a deterministic structured diagram, and prefers the structured diagram over a type-keyed icon template.
+\item \textbf{A nine-layout deterministic SVG renderer (Section~\ref{sec:visuals}).} Network topologies (bipartite, complete, feedforward, recurrent), function curves, stacked layer architectures, and five conventional flow/cycle/hierarchy/formula/definition/compare layouts, all rendered from a small JSON specification produced by one LLM call. Every line, circle, arrow, label, and color is the output of code we wrote and can inspect.
+\item \textbf{Semantic anchoring of inserted nodes (Section~\ref{sec:anchoring}).} Each new node is anchored to a set of subtitle indices computed by intersecting the question's two top semantic neighbors with the existing subtitle-to-edge alignment table. On the next playback, the new node's card resurfaces during exactly those subtitles.
+\item \textbf{User-consent persistence (Section~\ref{sec:anchoring}).} A tentative-then-confirmed model in which the runtime never writes to disk without an explicit click. Pending nodes live only in session state and are discarded on disconnect.
+\item \textbf{A local-first software bill of materials (Section~\ref{sec:models}).} An enumeration of every model, port, and external API the runtime contacts.
+\item \textbf{An honest agentic classification (Section~\ref{sec:discussion}).} Every multi-LLM-call subsystem is fixed-decomposition rather than agentic. The system is agent-\emph{like} in user-facing behavior without containing a single autonomous reasoning loop.
+\end{enumerate}
+
+\subsection*{Roadmap}
+
+Section~\ref{sec:related} surveys related work and ends with a positioning table.
+Section~\ref{sec:overview} describes the substrate-and-runtime split and lists the entry-point commands to reproduce the system.
+Sections~\ref{sec:runtime}--\ref{sec:anchoring} describe the runtime in invocation order: HTTP and WebSocket dispatch, question routing, dynamic node insertion, structured visual rendering, and semantic anchoring with user-consent persistence.
+Section~\ref{sec:models} enumerates every model and service.
+Section~\ref{sec:challenges} documents engineering challenges including failed attempts.
+Section~\ref{sec:eval} reports automatic-metric evaluation.
+Section~\ref{sec:discussion} revisits the thesis.
+Sections~\ref{sec:limits} and~\ref{sec:conclusion} close.

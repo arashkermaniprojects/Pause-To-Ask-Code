@@ -1,0 +1,88 @@
+% Challenges — text/visual/architecture, with failed attempts.
+\section{Engineering Challenges}
+\label{sec:challenges}
+
+This section records engineering challenges that shaped the runtime in three clusters: text-and-language, visual-and-rendering, and architecture-and-infrastructure.
+For each challenge we state the problem, describe one or more approaches that did not work, and the fix that did.
+
+\subsection{Text and Language Challenges}
+
+\paragraph{C1: Subtitle clutter from the source PDF.}
+Trusting upstream subtitles caused narration to read aloud author affiliations, arXiv identifiers, page numbers, and bibliography entries.
+Failed approaches: per-line blacklists were too brittle; asking the LLM to re-summarise introduced its own hallucinations.
+Fix: a two-pass filter --- a deterministic regex pre-filter for obvious junk (arxiv IDs, emails, author-name patterns) followed by an optional LLM batch filter voting ``keep/remove'' in batches of 15.
+The deterministic pass alone removes 80--90\,\% of the noise.
+
+\paragraph{C2: LLM JSON truncation under tight token budgets.}
+Qwen 2.5 14B AWQ at JSON-mode temperature 0.4 sometimes truncates output before the closing brace, causing the parser to throw and the inserter to fall back to a stub.
+Failed approach: raising the token budget to 1500 cured the truncation but doubled wall-clock cost.
+Fix: \texttt{parseJsonLoose} in \texttt{backend/llm.mjs} strips markdown code fences and recovers from a missing trailing brace by closing it manually if the preceding text is well-formed, plus a tighter prompt that compresses the schema description.
+Token budget stayed at 700; truncation rate dropped to low single-digit percent.
+
+\paragraph{C3: Per-edge narration paraphrasing into hallucinations.}
+An early version wrote per-edge narration directly from each SPO triple, producing confident-sounding sentences with details the article did not support (e.g., MDP reward functions not in the Atari paper).
+Failed approach: lowering temperature to 0.0 and adding ``do not invent details'' cut the rate but did not eliminate it.
+Fix (upstream pipeline, Section~\ref{sec:narration-origin}): the source-text alignment step matches each SPO triple back to a passage; when alignment is strong, the LLM is given the matched passage as grounding and asked to ``re-express, do not invent''.
+When alignment is weak, narration falls back to triple-only generation with low temperature.
+
+\subsection{Visual and Rendering Challenges}
+
+\paragraph{C4: LLM freehand SVG is unreliable and silently bad.}
+Asking the LLM to emit inline SVG produced visuals that were either trivially small (two circles and a line for ``Boltzmann machine''), structurally illegal, or unparseable.
+Failed approaches: (i) increasing the SVG character budget gave the LLM more room to produce more bad SVG; (ii) adding ``draw a complete and correct diagram'' to the prompt did nothing measurable; (iii) few-shot examples caused verbatim copying.
+Fix: the two-step structured renderer of Section~\ref{sec:visuals}, which separates intent (LLM picks a layout type and data fields) from rendering (deterministic code produces clean SVG).
+The freehand SVG path survives only as Level 2 of the fallback chain and never fired on the measured battery.
+
+\paragraph{C5: SVG injected into a hidden CSS2D layer.}
+Early iterations created new-node DOM as a \texttt{CSS2DObject} on the same \texttt{css2d-overlay} the watcher template used for graph labels.
+Nodes appeared in the DOM but were invisible: CSS rules apply \texttt{display:none !important} to the entire \texttt{\#css2d-overlay}.
+Every emergent node was rendering into an invisible layer with no error and no log.
+Fix: render emergent nodes directly into the visible bottom reference panel via \texttt{showEmergentNodeCard()} (and \texttt{buildEmergentRefCard()} for cross-session persistence).
+The hidden Three.js layer was kept rather than removed to avoid diverging from the upstream watcher template.
+
+\paragraph{C6: Generated SVGs that classify but don't teach.}
+The structured renderer always produces syntactically valid SVG, but the spec-generation LLM sometimes picks the wrong layout type.
+Example: ``what is a mitochondrion?'' got picked as \texttt{curve} and rendered as a function curve labelled ``mitochondrion''.
+Failed approach: adding the ``mitochondrion $\to$ definition'' example fixed that case but did not generalise.
+Partial fix: a longer example list biased toward topology and curve types when applicable, plus deterministic rendering so the failure mode is bounded to ``SVG renders cleanly but does not teach''.
+A full fix would require either a concept-to-layout classifier on curated data, or a VLM judge that scores the rendered SVG and triggers a re-render on low score.
+
+\paragraph{C7: Headless screenshot against \texttt{<script type="module">}.}
+Driving the live runtime via Chrome DevTools Protocol failed silently: the frontend loads as a single ES module, so module scope is not exposed on \texttt{window} and function symbols visible to CDP were all \texttt{undefined}.
+Fixes: (i) build the emergent-card DOM directly in CDP \texttt{Runtime.evaluate} rather than calling the runtime's helpers; (ii) poll for \texttt{.ref-emergent-add} which only live tentative cards carry; (iii) before injection, neuter playback advance (replace \texttt{requestAnimationFrame} with no-op, clear active \texttt{setTimeout}s) so audio-onended events do not clobber the injected DOM before the screenshot.
+
+\begin{sloppypar}
+\paragraph{C8: Headless Chrome and WebGL.}
+The Three.js renderer needs a WebGL context even when the layer is invisible.
+Failed approach: \texttt{--use-gl=desktop} requires an X server.
+Fix: launch headless Chrome with \texttt{--enable-unsafe-swiftshader}, \texttt{--use-gl=angle}, and \texttt{--use-angle=swiftshader} for a software-emulated WebGL context.
+\end{sloppypar}
+
+\subsection{Architecture and Infrastructure Challenges}
+
+\paragraph{C9: Auto-persistence polluted the substrate with junk.}
+The first version auto-persisted every generated node.
+Exploratory questions (``what if I asked about quantum computing?'') accumulated a long tail of off-topic nodes, each becoming a candidate for the embedding matcher on later questions and polluting routing.
+Failed approach: TTL-based eviction had the wrong failure mode (a node the learner cared about would silently disappear).
+Fix: explicit-consent button (Section~\ref{sec:consent}). Tentative nodes live only in session memory and require a single click to persist; unconfirmed nodes are discarded on disconnect.
+
+\paragraph{C10: \texttt{render-concept-diagrams.mjs} as dead code.}
+We initially wrote \texttt{scripts/render-concept-diagrams.mjs} to pre-render structured diagrams for every node at build time.
+Failed approach: pre-rendering produced nine SVGs per node, most unused, and refreshing a substrate after a renderer bugfix required re-running the entire pass.
+Fix: extract the renderer into \texttt{\_runtime\_only/backend/agents/concept-svg-renderer.mjs}, call it only when an emergent node is generated. Bug fixes are picked up with no rebuild.
+The original script is now dead code (Section~\ref{sec:limits}).
+
+\paragraph{C11: Sub-edge map computed but unused at runtime.}
+The build pipeline produces \texttt{sub\_edge\_map.json} (used upstream~\cite{kermani2026textvis} for narration ordering), and earlier runtime versions ignored it.
+Fix: use the alignment table to compute trigger subtitles for emergent nodes (Section~\ref{sec:anchoring}).
+This turns pre-existing pipeline output into a runtime property at zero additional cost.
+
+\paragraph{C12: Lazy per-slug embedding caches.}
+A naive router would re-embed paper formulae and figure captions on every question, paying embedding-API cost $N$ times for an $N$-question session.
+Fix: lazy per-slug caches (\texttt{figureCaptionCache}, \texttt{formulaEmbCache} in \texttt{router.mjs}) populated on first call and reused for the process lifetime.
+The first question is slightly slower (1--2\,s cache population); steady-state cost drops to zero.
+
+\paragraph{C13: Audio extraction format drift between watcher versions.}
+\texttt{extract-watcher.mjs} emits \texttt{audio=0} for new substrates because watcher v2 stores audio in a different structure than the legacy regex recognises.
+The §11 measurements do not depend on substrate audio (the runtime synthesises its own TTS), but a learner who plays a new substrate hears silence.
+The fix is a regex update; listed as outstanding work in Section~\ref{sec:limits}.

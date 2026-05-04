@@ -1,0 +1,91 @@
+% Discussion — revisits the thesis and defends against the obvious objections.
+\section{Discussion}
+\label{sec:discussion}
+
+This section answers the sharpest objections to the architecture.
+
+\subsection{Why Not Just Call ChatGPT?}
+
+A learner could paste a question into a generic conversational tutor and get a coherent answer.
+Three reasons our system exists.
+
+\emph{Grounding to the specific paper.}
+A generic tutor answers from the model's training corpus; our system answers from the article. The navigate branch returns a concept node extracted from the article; the L1 path returns a formula or figure from the same PDF; even the L3 path is anchored to the substrate's semantic neighbourhood.
+The 11 L1 hits in Section~\ref{sec:eval} are cases where the system surfaced the exact equation, figure, or definition from the original paper rather than letting the model paraphrase.
+
+\emph{Debuggability.}
+Every visual the runtime produces traces back to a substrate file or a few hundred lines of JavaScript in the structured renderer.
+A system that produces the wrong answer can be inspected at every level: question, routing decision, cosine scores, chosen anchors, inserter prompt, response JSON, visual fallback level, spec, emitted SVG, and final DOM.
+A black-box API offers none of these.
+
+\emph{Learner agency.}
+The user-consent model lets the learner persist exactly the concepts they chose, and replays them at semantically-relevant moments on subsequent playbacks.
+
+A generic tutor wins when the question is throwaway; the substrate-and-runtime architecture pays its complexity only if the learner is studying a specific document over multiple sessions.
+
+\subsection{Why Local-First, Not Cloud-First}
+
+GPT-4o or Claude Opus is more capable than Qwen 2.5 14B AWQ, and would produce slightly better narration and SVG specs.
+Three reasons we run local anyway.
+
+\emph{Data sovereignty.}
+A classroom of $K$ learners issuing $Q$ questions per session sends $K \times Q$ pieces of learner-authored text to a third-party API.
+Local execution removes the question: the only network traffic is the embedding lookup.
+
+\emph{Marginal cost.}
+Cloud scales linearly with question volume; local scales with hardware (one-time) and electricity (constant).
+Crossover happens early for long-running deployments with many learners.
+
+\emph{Offline operation.}
+Many learning contexts have intermittent connectivity.
+The runtime as shipped still requires the embedding and TTS APIs (see Section~\ref{sec:limits}), but the architectural direction is toward removing cloud dependencies.
+
+Cloud-first wins when hardware cannot host a 14B model.
+The runtime degrades gracefully: the local-fallback probe detects an unreachable vLLM and routes chat calls to OpenAI.
+
+\subsection{Agent-Like Behaviour Without Agentic Control Flow}
+\label{sec:discussion-agentic}
+
+Every multi-LLM-call subsystem is a fixed-decomposition pipeline: the router has one threshold check, the inserter has one LLM call followed by deterministic validation and fallback, the structured renderer has one LLM call followed by deterministic SVG assembly.
+No LLM decides to retry, critiques its own output, or picks the next action from a tool list.
+
+The system is agent-\emph{like} in user-facing behaviour (a learner asks a question, the system extends a knowledge graph) without containing an autonomous reasoning loop.
+Three reasons the absence of agentic loops is a feature.
+
+\emph{Bounded latency.}
+Fixed decomposition has a known maximum LLM call count per question (Table~\ref{tab:llm-budget}: 5 per insert-branch question).
+A loop with self-critique has no such bound.
+For interactive use, latency variance matters more than mean latency.
+
+\emph{Bounded cost.}
+A cloud-first agentic loop with self-critique can balloon a 0.01\,USD question into a 0.50\,USD question.
+Fixed decomposition has a deterministic upper bound on tokens.
+
+\emph{Bounded debug surface.}
+Agentic failures are ``the model decided to do something and we're not sure why''.
+Our failure modes are all deterministic surrounds of LLM calls: the parser failed, the cosine matched a wrong node, the spec LLM picked the wrong layout.
+These are inspectable and reproducible.
+
+Agentic loops win when tasks genuinely require multi-step planning with open action spaces.
+Question-answering against a single document is not such a task.
+
+\subsection{Knowledge-Graph-Shaped, Not Ontology-Shaped}
+\label{sec:discussion-ontology}
+
+The substrate uses SPO triples, typed nodes, and a verb taxonomy, but we do not perform formal symbolic reasoning.
+The runtime consults the graph in only two places: the embedding-cosine ranker (which uses only label/description/key-points text and ignores verbs) and the trigger-subtitles algorithm (simple edge incidence on the top two anchors).
+The 6-class type vocabulary survives only as a constraint on the inserter's output schema.
+
+\emph{Ontology engineering does not amortise across single-document substrates.}
+Formal ontology approaches (DBpedia, Wikidata, SUMO, schema.org) pay their setup cost by being shared across many documents.
+Our substrates are built per-paper; the cost of curating a global verb taxonomy would consume engineering effort proportional to the number of substrates.
+
+\emph{LLM-extracted graphs are noisy enough that strict reasoning would propagate noise.}
+A wrong subclass assignment in one node propagates to every descendant under transitive closure.
+Flat-graph treatment limits the blast radius of any single extraction error.
+
+\emph{Embedding-cosine degrades gracefully where ontological reasoning fails.}
+A question phrased in different terminology (``how does the loss penalise wrong predictions'' vs.\ a node labelled ``Mean Squared Error'') is matched by embedding similarity even when no ontological relation exists.
+
+Formal ontology wins when the corpus is curated and shared, the verb taxonomy is fixed, and there is budget for ontology engineering.
+For an interactive system that adapts to whichever paper a learner happens to be reading, the flat-graph format is enough.

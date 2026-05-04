@@ -1,0 +1,91 @@
+% Limitations — honest, not performative.
+\section{Limitations}
+\label{sec:limits}
+
+\subsection{Limitations of the Runtime as a Learning Tool}
+
+\paragraph{L1: No human user study.}
+We report zero learning outcomes: no comprehension, retention, transfer, or satisfaction measurement.
+A controlled comparison against passive playback, plain-PDF reading, or a ChatGPT-style tutor is the obvious next step.
+
+\paragraph{L2: Single-document scope.}
+The runtime serves one substrate per session.
+There is no cross-document linking.
+
+\paragraph{L3: English-only.}
+The build pipeline's narration and the runtime's inserter both run in English against an English-trained 14B model.
+The six-class type vocabulary and nine layouts are not tested on non-English papers.
+
+\paragraph{L4: Single-tenant runtime.}
+The backend serves one WebSocket connection per process and holds session state in memory.
+A classroom deployment would need $K$ runtime processes with shared substrate files.
+
+\paragraph{L5: Embedding API still in the critical path.}
+Every chat call is local, but the embedding lookup is OpenAI's \texttt{text-embedding-3-small}.
+Replacing with an open-weight encoder (\texttt{intfloat/e5-large}, \texttt{BAAI/bge-large-en}) would close the last cloud gap; not yet wired.
+On a network outage the runtime fails on the first user question (query embedding throws) even though vLLM is reachable.
+
+\paragraph{L6: Cloud TTS dominates navigate-branch latency.}
+The 3.4-s mean for navigate is dominated by \texttt{tts-1-hd}.
+The upstream pipeline supports Kokoro local TTS via \texttt{KOKORO\_TTS=1}, but the runtime does not yet wire Kokoro as fallback.
+
+\paragraph{L7: Spec LLM picks the wrong layout in some cases.}
+The structured renderer always succeeds, but the spec LLM can pick a wrong layout (e.g., ``mitochondrion'' $\to$ \texttt{curve}).
+The principal L3 failure mode is therefore not crashes but output that does not teach.
+A VLM-as-judge pass that scores each SVG and triggers re-render on low scores is not implemented.
+
+\subsection{Limitations of the Experimental Method}
+
+\paragraph{L8: Small question battery.}
+48 questions across 8 substrates.
+A larger evaluation would need an order of magnitude more questions per substrate for meaningful confidence intervals.
+
+\paragraph{L9: Author-written questions.}
+Questions were written by the author, not collected from learners.
+The style (three obviously-in-substrate, three obviously-out-of-substrate) probes the routing decision but is not representative of ambiguous mid-similarity questions.
+
+\paragraph{L10: No VLM-as-judge quality scoring.}
+We have not asked an independent VLM to score the emergent-card visuals against the question.
+Section~\ref{sec:eval} reports the fallback and layout distributions (code-derived measurements) but no quality score.
+
+\paragraph{L11: No ablation tables.}
+Three obvious ablations are not reported: drop the inserter's nearest-concept context; drop the structured-renderer fallback (force L4 templates); drop the embedding-then-insert routing (force every question to insert).
+
+\paragraph{L12: Cold-start cost not reported.}
+The latency numbers are means over questions after per-substrate caches are populated.
+The first question of each process pays an additional 1--2\,s.
+
+\paragraph{L13: Eight substrates is still small.}
+The corpus spans eight substrates and 48 questions, sufficient to show cross-domain operation but not large enough for statistical significance claims.
+
+\subsection{Implementation-Level Limitations and Dead Code}
+
+\paragraph{L14: Audio extraction broken on watcher v2 outputs.}
+\texttt{scripts/extract-watcher.mjs} parses per-edge audio from the watcher HTML's embedded \texttt{<audio>} tags; watcher v2 stores audio differently.
+Substrates built today come out with zero audio clips even though the upstream pipeline generated them.
+Does not affect §11 measurements (the runtime synthesises its own TTS), but affects normal playback.
+Fix: regex update in \texttt{extract-watcher.mjs}; not applied for this paper.
+
+\paragraph{L15: The \texttt{.env} symlink is not self-contained.}
+Repository ships with \texttt{.env} symlinked to the sibling TextVis 3D project's \texttt{.env}.
+A reviewer cloning the repository sees a broken symlink.
+Fix: \texttt{cp .env .env.example}, strip the API key, document the env vars.
+
+\paragraph{L16: Dead code in \texttt{scripts/}.}
+\texttt{scripts/render-concept-diagrams.mjs} is no longer invoked; its renderer was extracted into the runtime (C10). The script should be deleted in the next cleanup.
+
+\paragraph{L17: Hidden Three.js layer.}
+\texttt{frontend/index.html} retains the watcher template's Three.js scene, force-directed layout, and animation loop, all hidden via \texttt{display:none !important}.
+The hidden code consumes memory and CPU at boot (constructs a WebGL context) but produces no visible output.
+
+\paragraph{L18: Two true routing errors.}
+\texttt{vaswani\_2017} navigated ``what is rotary position embedding?'' to \texttt{positional\_encoding}; the similarity was just above $0.5$.
+\texttt{psych\_nudges} routed ``what is the default option effect?'' to insert with L3; the embedding scored below $0.5$ against every node and below the L1 formula threshold.
+Strict reading: 2 / 48 = 4.2\,\% routing error.
+No cure that does not amount to per-dataset threshold tuning or a learned classifier on labeled data we do not have.
+
+\paragraph{L19: Frontend consent button overwritten by the build pipeline.}
+The consent flow is implemented in two layers. The backend (\texttt{server.mjs} handles \texttt{confirm\_add\_to\_graph}, \texttt{router.mjs} populates \texttt{pendingEmergent}, \texttt{datasets.mjs} writes \texttt{emergent\_nodes.json}) is stable and is what the §11 harness drives over WebSocket.
+The frontend (\texttt{showEmergentNodeCard()} draws the tentative card, transitions to confirmed on ack) was prototyped against \texttt{frontend/index.html} during development, but \texttt{extract-watcher.mjs} regenerates the frontend from a template that does not yet contain the consent helpers; rebuilding a substrate loses the consent rendering layer.
+Fix: inject the consent helpers into the template \texttt{extract-watcher.mjs} writes.
+A learner using the build-pipeline-regenerated runtime today still gets the backend's tentative path (nodes live in session memory, discarded on disconnect) but cannot trigger persistence from the UI.

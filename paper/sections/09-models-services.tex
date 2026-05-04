@@ -1,0 +1,98 @@
+% Models, services, and the explicit negative list.
+\section{Models, Services, and Software Bill of Materials}
+\label{sec:models}
+
+This section enumerates every model, port, and external API the system contacts at build time and at runtime.
+
+\subsection{Models in the Critical Path}
+
+Table~\ref{tab:models} lists every model the system contacts.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Every model in the system. ``Local GPU'' means a single consumer-grade GPU running vLLM~\cite{kwon2023vllm}. ``Cloud'' means an HTTPS call to OpenAI's API.}
+\label{tab:models}
+\footnotesize
+\begin{tabular}{@{}p{3.5cm}p{2.6cm}cp{1.8cm}p{4.6cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Quantization / Variant} & \textbf{Context} & \textbf{Runtime} & \textbf{Role(s)} \\
+\midrule
+Qwen 2.5 14B Instruct~\cite{qwen2_5_2024} & AWQ 4-bit~\cite{lin2024awq} & 32K & Local GPU & Inserter, structured-spec, build-time SPO sentences, formula extraction, subtitle filter, alignment disambiguation, narration term extraction \\
+\addlinespace
+\texttt{gpt-4o-mini}~\cite{openai2023gpt4} & --- & 128K & Cloud & Fallback for every \texttt{chat()} call when the local probe fails \\
+\addlinespace
+\texttt{text-embedding-3-small} & --- & 8K & Cloud & Node embeddings (build), query embedding (runtime), formula and figure caption embeddings (runtime) \\
+\addlinespace
+\texttt{tts-1-hd} (voice \texttt{nova}) & --- & --- & Cloud & Edge narration audio (build), inserted-node narration audio (runtime) \\
+\addlinespace
+\texttt{gpt-4o-mini} (vision) & --- & 128K & Cloud & VLM image scoring (build only) \\
+\addlinespace
+\texttt{gpt-4o} & --- & 128K & Cloud & SVG quality inspection (build only, optional) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{The local-fallback chain.}
+Every \texttt{chat()} call goes through \texttt{backend/llm.mjs}, which probes \texttt{http://127.0.0.1:8000/v1} on the first invocation with a 1.2-second timeout.
+If the probe succeeds, all subsequent calls use the local vLLM server.
+If it fails, all subsequent calls fall back to OpenAI \texttt{gpt-4o-mini}.
+The probe is one-shot per process; recovery is via process-restart.
+
+\paragraph{Model-selection rationale.}
+Qwen 2.5 14B Instruct AWQ: 4-bit quantization reduces memory enough to serve on a single consumer GPU at interactive latency, it produces well-formed JSON in JSON-mode up to temperature 0.4, and it follows the inserter prompt's structural rules reliably.
+We did not benchmark against larger open models (Llama 3 70B, Qwen 72B, Mixtral 8x22B) because fitting a 70B model would require offloading to system RAM, which is incompatible with interactive latency.
+OpenAI \texttt{gpt-4o-mini} was chosen as cloud fallback for its JSON-mode contract and low marginal cost.
+
+\subsection{Services and Ports}
+
+\begin{description}[leftmargin=1.4em,style=nextline,nosep]
+\item[\texttt{localhost:3030} HTTP+WebSocket]
+Runtime backend. Single Node.js process.
+\item[\texttt{127.0.0.1:8000/v1}]
+vLLM server (Qwen 2.5 14B AWQ); configurable via \texttt{LOCAL\_VLLM\_BASE\_URL} and \texttt{LOCAL\_VLLM\_MODEL}.
+\item[\texttt{api.openai.com}]
+OpenAI Chat, Embeddings, and TTS. Chat is fallback-only; embeddings and TTS are always used in the current version.
+\item[\texttt{en.wikipedia.org/w/api.php}]
+MediaWiki REST API. Used only by build pipeline scripts. The runtime never contacts Wikipedia.
+\end{description}
+
+\subsection{What We Are Not Using}
+\label{sec:negative-list}
+
+\begin{itemize}[leftmargin=1.4em,nosep]
+\item \textbf{No cloud LLM in the critical path.} Every LLM call has a local fallback. The only mandatory cloud dependency in the runtime is the embedding API.
+\item \textbf{No generative image services.} No DALL-E, Stable Diffusion, Midjourney, or similar. Every image is either a paper figure, a Wikipedia image fetched at build time, or an SVG produced by the deterministic structured renderer.
+\item \textbf{No telemetry or analytics.}
+\item \textbf{No third-party JavaScript at runtime.} Two CDN assets (Three.js, KaTeX) can be self-hosted.
+\item \textbf{No autonomous agent loops.}
+\item \textbf{No user authentication or database server.} Persisted emergent nodes live in a single JSON file.
+\item \textbf{No build-time dependence on the sibling project's code.} The only build-time input from the sibling pipeline is a watcher HTML artifact.
+\end{itemize}
+
+\subsection{Total External Dependencies}
+
+Complete external dependency list: Node.js 18+, \texttt{npm} (for \texttt{openai}, \texttt{ws}, \texttt{@xmldom/xmldom}), \texttt{pdftotext} (from Poppler, for build-time formula extraction), an optional vLLM installation with Qwen 2.5 14B AWQ, and an OpenAI API key (mandatory for embeddings and TTS, optional for chat).
+On a machine with vLLM running, no critical-path call leaves the LAN except the embedding lookup.
+Without vLLM, the runtime works end-to-end against OpenAI alone.
+
+\subsection{What We Actually Used in the Experiments}
+\label{sec:models-experiment-stack}
+
+\paragraph{Local LLM --- vLLM with Qwen 2.5 14B Instruct AWQ.}
+We ran vLLM on a single workstation, listening on \texttt{http://127.0.0.1:8000/v1}, serving \texttt{Qwen/Qwen2.5-14B-Instruct-AWQ}~\cite{qwen2_5_2024,lin2024awq} with max context 8{,}192 tokens.
+Every chat call during the experiments --- build-time and runtime --- was served by this instance.
+The local-fallback probe succeeded on the first attempt for every measurement run, so the OpenAI chat fallback was never invoked.
+
+\paragraph{OpenAI Embeddings --- \texttt{text-embedding-3-small}.}
+Used for every embedding call: build-time node vectorisation (batched at 96 texts per request), runtime query embeddings, formula and figure caption caches, and per-inserted-node embeddings.
+This is the only mandatory cloud dependency.
+
+\paragraph{OpenAI TTS --- \texttt{tts-1-hd} (voice \texttt{nova}).}
+Used by both build pipeline (per-edge narration) and runtime (inserter bridge narration).
+Kokoro local TTS was not running; all TTS round-trips left the LAN.
+
+\paragraph{Cost estimate for one full evaluation run.}
+The 48-question measurement consumed: 48 query embeddings, 31 inserter chat calls (local vLLM, no API cost), 31 new-node embeddings, 20 structured-spec calls (local vLLM), 31 emergent-node TTS calls ($\sim$200 chars each), and 17 navigate-branch TTS calls ($\sim$100 chars each).
+Dominant cost is TTS: $\approx$7{,}900 characters at \$30/1M $\approx$ 0.24 USD per full 48-question run.
+The build-time cost per new substrate is dominated by narration TTS: roughly 0.20--0.50 USD per paper plus a few minutes of local-vLLM wall-clock time.

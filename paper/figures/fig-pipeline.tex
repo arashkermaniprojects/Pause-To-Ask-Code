@@ -1,0 +1,152 @@
+% End-to-end architecture figure (Figure 1).
+%
+% Layout principle: every edge is routed through a named clear lane.
+% No edge passes through any node's bounding box.
+%
+% Vertical organisation:
+%   Row A : Build pipeline                                    (y = 0)
+%   Row B : Substrate (dashed wrapper)                         (y ≈ -2.0)
+%   Row C : Runtime backend                                    (y ≈ -4.0)
+%   Row D : Frontend + QA panel                                (y ≈ -5.5)
+%   Row E : Persistence cylinder (emerg)                       (y ≈ -7.5)
+%
+% Horizontal organisation of Row C:
+%   datasets  server  router  inserter  svg-renderer  tts-agent
+%
+% The two clear horizontal lanes used by arrows:
+%   - "build-to-substrate" lane between Row A and Row B
+%   - "substrate-to-runtime" lane between Row B and Row C
+%   - "runtime-to-frontend" lane between Row C and Row D
+%   - "persistence" lane between Row D and Row E   (used by the back-edge)
+%
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    >={Stealth[length=3pt]},
+    node distance=0.45cm and 0.55cm,
+    file/.style={cylinder, shape border rotate=90, draw=blue!50!black, fill=blue!6,
+      minimum width=1.4cm, minimum height=0.7cm, align=center, font=\tiny\sffamily, aspect=0.3},
+    build/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!8,
+      minimum width=1.7cm, minimum height=0.75cm, align=center, font=\tiny\sffamily},
+    runtime/.style={rectangle, rounded corners=3pt, draw=green!60!black, fill=green!8,
+      minimum width=1.7cm, minimum height=0.75cm, align=center, font=\tiny\sffamily},
+    user/.style={rectangle, rounded corners=10pt, draw=violet!70!black, fill=violet!8,
+      minimum width=1.6cm, minimum height=0.7cm, align=center, font=\tiny\sffamily},
+    arr/.style={->, semithick, blue!60!black},
+    darr/.style={->, semithick, dashed, violet!60!black},
+  ]
+
+  % ───────────────── Row A: Build pipeline ─────────────────
+  \node[file]                         (pdf)   {paper.pdf};
+  \node[file, right=of pdf]           (html)  {watcher.html};
+  \node[build, right=of html]         (extr)  {extract-\\watcher};
+  \node[build, right=of extr]         (emb)   {embed-\\dataset};
+  \node[build, right=of emb]          (form)  {extract-\\formulas};
+  \node[build, right=of form]         (algn)  {align-\\subs};
+  \node[build, right=of algn]         (wiki)  {fetch-\\narr-images};
+  \node[build, right=of wiki]         (svg)   {enrich-\\narr-vis};
+
+  % ───────────────── Row B: Substrate ─────────────────
+  \node[file, below=2.0cm of extr]    (sg)    {graph.json};
+  \node[file, right=0.18cm of sg]     (semb)  {emb.json};
+  \node[file, right=0.18cm of semb]   (sf)    {form.json};
+  \node[file, right=0.18cm of sf]     (sr)    {refs.json};
+  \node[file, right=0.18cm of sr]     (ss)    {subs.json};
+  \node[file, right=0.18cm of ss]     (sm)    {sub\_edge\_map};
+  \node[file, right=0.18cm of sm]     (sa)    {audio/};
+
+  \node[draw=blue!40!black, dashed, fit=(sg)(semb)(sf)(sr)(ss)(sm)(sa),
+        inner sep=6pt] (sub) {};
+  \node[font=\scriptsize\sffamily, anchor=east, xshift=-6pt, align=right]
+        at (sub.west) {\textbf{Substrate}\\\texttt{data/<slug>/}};
+
+  % ───────────────── Row C: Runtime backend ─────────────────
+  \node[runtime, below=1.9cm of sm]         (server)   {server.mjs\\HTTP+WS:3030};
+  \node[runtime, left=0.5cm of server]      (datasets) {datasets.mjs\\(merge cache)};
+  \node[runtime, right=0.5cm of server]     (router)   {router.mjs\\(rank+route)};
+  \node[runtime, right=0.5cm of router]     (insert)   {dynamic-\\node-inserter};
+  \node[runtime, right=0.5cm of insert]     (svgr)     {concept-\\svg-renderer};
+  \node[runtime, right=0.5cm of svgr]       (tts)      {tts-agent};
+
+  % ───────────────── Row D: Browser + learner ─────────────────
+  % Centred under server, slightly left so persistence vertical (coming
+  % straight down from insert, which is far right) does not cross front.
+  \node[user, below=1.4cm of server, xshift=-0.4cm] (front) {browser\\frontend};
+  \node[user, right=0.5cm of front]                 (qa)    {QA panel\\(learner)};
+
+  % ───────────────── Row E: Persistence cylinder ─────────────────
+  % Pushed well below the frontend row so the back-edge has a clear lane.
+  \node[file, below=3.6cm of insert]  (emerg)  {emergent\_\\nodes.json};
+
+  % Named coordinate for the clear horizontal lane between front and emerg,
+  % used by the persistence back-edge.
+  \coordinate (backlane) at ($(front.south)!0.5!(emerg.north)$);
+
+  % Named coordinate for the far-right column used by the WebSocket arrow;
+  % positioned to the right of tts so the vertical segment clears every node.
+  \coordinate (wsright) at ([xshift=0.6cm]tts.east);
+
+  % ───────────────── Build path arrows (Row A) ─────────────────
+  % paper.pdf feeds extract-formulas directly; route ABOVE the row so the
+  % arrow does not cross through watcher.html, extract-watcher, embed-dataset.
+  \draw[arr] (pdf.north) -- ++(0,0.45) -| (form.north);
+  \draw[arr] (html) -- (extr);
+  \draw[arr] (extr) -- (emb);
+  \draw[arr] (emb) -- (form);
+  \draw[arr] (form) -- (algn);
+  \draw[arr] (algn) -- (wiki);
+  \draw[arr] (wiki) -- (svg);
+
+  % ───────────────── Build → substrate (down, drop into dashed box) ─────────────────
+  \draw[arr] (extr.south) -- ++(0,-0.6) -| (sg.north);
+  \draw[arr] (extr.south) -- ++(0,-0.6) -| (sr.north);
+  \draw[arr] (extr.south) -- ++(0,-0.6) -| (ss.north);
+  \draw[arr] (extr.south) -- ++(0,-0.6) -| (sa.north);
+  \draw[arr] (emb.south)  -- ++(0,-0.85) -| (semb.north);
+  \draw[arr] (form.south) -- ++(0,-0.85) -| (sf.north);
+  \draw[arr] (algn.south) -- ++(0,-0.85) -| (sm.north);
+
+  % ───────────────── Substrate → runtime (down) ─────────────────
+  \draw[arr] (sub.south) -- ++(0,-0.3) -| (datasets.north);
+  \draw[arr] (sub.south) -- ++(0,-0.3) -| (server.north);
+
+  % ───────────────── Runtime backend interconnect (Row C, left-to-right) ─────────────────
+  \draw[arr] (datasets) -- (server);
+  \draw[arr] (server)   -- (router);
+  \draw[arr] (router)   -- (insert);
+  \draw[arr] (insert)   -- (svgr);
+  % insert → tts takes the long route above the runtime row so it does not
+  % clip svg-renderer on its way from inserter to tts-agent.
+  \draw[arr] (insert.north) -- ++(0,0.4) -| (tts.north);
+
+  % ───────────────── Runtime ↔ frontend (HTTP + WebSocket) ─────────────────
+  % Bidirectional: carries both the outbound HTTP responses and the inbound
+  % WebSocket frames (ready, pause, resume, user_message, confirm_add_to_graph).
+  % The back-channel from the QA panel reaches server.mjs transitively through
+  % the frontend, so no extra qa → server arrow is drawn.
+  \draw[<->,>=Stealth, semithick, blue!60!black]
+       (server.south) -- node[pos=0.5, font=\tiny, right, xshift=1pt] {HTTP+WS} (front.north);
+
+  % ───────────────── Learner ↔ frontend ─────────────────
+  \draw[<->,>=Stealth, semithick, violet!70!black] (front) -- (qa);
+
+  % ───────────────── Persistence path: forward (insert → emerg) ─────────────────
+  % Label pushed up to pos=0.25 so it sits clear of the back-edge's
+  % horizontal lane at `backlane` y (roughly pos=0.5 on this arrow).
+  \draw[darr] (insert.south) -- (emerg.north)
+              node[pos=0.22, font=\tiny, right, xshift=2pt, fill=white, inner sep=1pt] {add-to-graph};
+
+  % ───────────────── Persistence path: back-edge (emerg → datasets) ─────────────────
+  % Route emerg.west → a little left → vertical up to `backlane` y (in the
+  % clear gap between front.south and emerg.north) → horizontal left at
+  % backlane y to datasets.x → vertical up into datasets.south.
+  \draw[darr] (emerg.west) -- ++(-0.4,0)
+              |- (backlane -| datasets)
+              -- (datasets.south);
+
+\end{tikzpicture}%
+}
+\caption{End-to-end architecture. \textbf{Top row}: build-time pipeline (orange, eleven Node.js scripts) consumes a PDF and the upstream watcher HTML and emits the substrate. \textbf{Middle row}: the substrate (\texttt{data/<slug>/}) is a fixed bundle of JSON files plus per-edge audio. \textbf{Lower rows}: runtime (green, eight backend files) serves the substrate to the browser frontend over HTTP and WebSocket, routes learner questions through embedding-similarity search, and on a no-match invokes the dynamic node inserter and the structured SVG renderer. The two dashed violet arrows show the persistence path: when the learner explicitly clicks ``Add to knowledge graph'', the inserter writes the new node to \texttt{emergent\_nodes.json}, and the cache layer in \texttt{datasets.mjs} merges that file back into the canonical graph on the next read.}
+\label{fig:pipeline}
+\end{figure*}

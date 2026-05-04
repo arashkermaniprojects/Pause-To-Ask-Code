@@ -1,0 +1,73 @@
+% Question routing: embedding rank → navigate or generate.
+\section{Question Routing}
+\label{sec:routing}
+
+This section describes \texttt{router.mjs}, the backend file that decides what to do with a learner question.
+The router has one entry point, \texttt{routeQuestion(session, text)}, and one branching decision: did the question's embedding land within a fixed cosine threshold of any existing node?
+
+\subsection{Inputs}
+
+A \texttt{user\_message} frame carries the question text, the current playback time, and the current edge index.
+The router loads the canonical graph and embeddings from the substrate (cached by \texttt{datasets.mjs}), merges them with any session-scoped delta nodes, and obtains a combined view of $N_{\text{canonical}} + N_{\text{delta}}$ nodes, each with a 1536-dimensional vector.
+For the reference dataset the canonical count is 78 nodes.
+
+\subsection{Embedding-Based Ranking}
+
+The router sends the question text to OpenAI's \texttt{text-embedding-3-small}, obtaining a 1536-dimensional query vector, then computes cosine similarity against every node vector:
+\begin{align*}
+s_i &= \frac{q \cdot v_i}{\|q\|\,\|v_i\|},
+&
+\textsc{rank}(q) &= \textsc{argsort}_i (-s_i).
+\end{align*}
+If the embedding API call fails, the router falls back to keyword-overlap scoring over tokenized labels, descriptions, and ids, with the same comparison contract.
+
+\subsection{The Threshold Decision}
+\label{sec:threshold}
+
+The top-ranked node is compared against a fixed cosine threshold $\theta = 0.5$.
+If $s_1 \geq \theta$, the router takes the navigate branch; otherwise, the insert branch.
+We chose $\theta = 0.5$ empirically: lower thresholds caused navigation to weakly related nodes, higher thresholds caused most exploratory questions to land in the insert branch even when the answer was in an existing node.
+Future deployments should tune it per-dataset (Section~\ref{sec:limits}).
+
+\subsection{The Navigate Branch}
+
+If the threshold is exceeded, the router constructs a short navigation narration of the form ``This relates to \emph{<label>}. \emph{<description>}'', dispatches it to the TTS agent, and returns a \texttt{navigate\_to} response carrying the matched node's id, narration, and audio.
+No graph state changes; nothing is written to disk.
+
+\subsection{The Insert Branch}
+\label{sec:insert-branch}
+
+If the threshold is not exceeded, the router treats the question as out-of-substrate and prepares to generate a new node.
+It first selects up to two paper-derived assets: the best-matching \LaTeX{} formula from \texttt{formulas.json} and the best-matching paper figure from \texttt{refs.json}, both ranked by cosine similarity against pre-computed asset embeddings (cached per dataset).
+A formula match wins over a figure match when both score above their respective thresholds (\(0.35\) for formulae, \(0.30\) for figures); the surviving asset is passed to the inserter as a hint.
+The router then assembles a context bundle (current playing concept for tone, top five nearest existing nodes, chosen paper asset) and calls \texttt{generateInsertedNode()}.
+The inserter (Section~\ref{sec:insertion}) returns either a fully populated new node or null on failure.
+On null, the router falls back to a stub node wired to the top three nearest existing concepts with verbs ``raises'', ``relates to'', and ``contrasts with''.
+The router then computes a fresh embedding for the new node, stores it in \texttt{session.deltaEmbeddings}, computes trigger subtitles (Section~\ref{sec:anchoring}), packages the persistable entry into \texttt{session.pendingEmergent}, generates audio with a bridge line returning the learner to their place, and returns a \texttt{graph\_delta} response with \texttt{tentative} set.
+
+\subsection{LLM-Call Budget per Question}
+
+\begin{table}[h]
+\centering
+\small
+\caption{LLM and embedding calls per question. Formula- and figure-embedding rows are amortized: they happen once per dataset, then are cached.}
+\label{tab:llm-budget}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Call}                                & \textbf{Navigate} & \textbf{Insert} \\
+\midrule
+Query embedding                              & 1 & 1 \\
+Formula embeddings (cached)                  & $\leq 1$ & $\leq 1$ \\
+Figure embeddings (cached)                   & $\leq 1$ & $\leq 1$ \\
+Inserter LLM (concept generation)            & 0 & 1 \\
+New-node embedding                           & 0 & 1 \\
+Structured-renderer LLM (visual fallback)    & 0 & 0--1 \\
+TTS synthesis                                & 1 & 1 \\
+\midrule
+\textbf{Steady-state total per question}     & \textbf{2} & \textbf{4--5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A learner who asks twenty questions in a session pays the formula and figure embedding cost once.
+On the local-vLLM path the inserter call dominates wall-clock latency (Section~\ref{sec:eval}).

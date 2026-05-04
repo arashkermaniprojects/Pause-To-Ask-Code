@@ -1,0 +1,77 @@
+% Semantic anchoring + user-consent persistence.
+\section{Semantic Anchoring and User-Consent Persistence}
+\label{sec:anchoring}
+
+This section describes the algorithm that anchors a newly generated node to subtitles in the original lecture, and the explicit-consent persistence flow.
+
+\subsection{The Anchoring Problem}
+
+When the inserter generates a new node, the runtime must decide where in the original article the new node belongs.
+A naive answer (``it lives outside the lecture'') loses the scaffold the question created.
+A second naive answer (``the wall-clock time the question was asked'') is incidental.
+We chose: the new node belongs at the subtitles whose underlying edges are about the same topics as the question.
+
+\subsection{Computing Trigger Subtitles}
+
+The build pipeline produces \texttt{sub\_edge\_map.json}, an array of length $N_{\text{subs}}$ where the $i$-th element is the edge index that subtitle $i$ narrates.
+Let $\textsc{rank}(q)$ be the embedding ranking from Section~\ref{sec:routing}, and let $a_1, a_2$ be the two highest-ranked existing nodes.
+For each subtitle index $i$, the router examines $\texttt{sub\_edge\_map}[i]$, looks up the corresponding edge, and records $i$ as a trigger subtitle if the edge's source or target is $a_1$ or $a_2$.
+
+\begin{algorithm}[h]
+\caption{\textsc{ComputeTriggerSubs}}
+\label{alg:trigger-subs}
+\begin{algorithmic}[1]
+\Require Question embedding $q$; canonical graph $G = (V, E)$; subtitle--edge map $M$
+\State $a_1, a_2 \gets$ \textsc{Top2}($\textsc{Rank}(q, V)$)
+\State $A \gets \{a_1, a_2\}$
+\State $T \gets [\,]$
+\For{$i \gets 0 \ldots |M|-1$}
+  \State $e \gets E[M[i]]$
+  \If{$e.\text{from} \in A$ \textbf{or} $e.\text{to} \in A$}
+    \State $T.\textsc{append}(i)$
+  \EndIf
+\EndFor
+\State \Return $T$
+\end{algorithmic}
+\end{algorithm}
+
+The algorithm is $O(|M|)$ and runs in microseconds.
+Its output is stored in the emergent node's persistent record.
+On the next playback, the frontend renders any node whose \texttt{triggerSubs} list contains the current subtitle index.
+
+We use two anchors instead of one.
+With a single anchor, the trigger list was often degenerate (a question very close to one concept resurfaced only at the subtitle already discussing it).
+With two anchors, the list typically covers two-to-six subtitles across multiple scenes.
+
+\subsection{The User-Consent Persistence Flow}
+\label{sec:consent}
+
+Persistence requires an explicit click on the ``Add to knowledge graph'' button.
+
+\begin{enumerate}[leftmargin=1.4em,nosep]
+\item The router generates the new node, stores the full persistable entry (id, label, description, type, key points, visual, edges, embedding, anchor ids, trigger subtitles, origin question, optional figure/formula reference, timestamp) in \texttt{session.pendingEmergent[nodeId]}, and sends a \texttt{graph\_delta} response with \texttt{tentative} set.
+\item The frontend's \texttt{handleGraphDelta()} renders the tentative card via \texttt{showEmergentNodeCard()} (orange-bordered card with the ``Add to knowledge graph'' button). Figure~\ref{fig:screenshot-emergent} shows the result.
+\item The learner clicks the button. The frontend sends \texttt{confirm\_add\_to\_graph} with the node id.
+\item The backend calls \texttt{persistEmergentNode()}, which atomically writes a de-duplicating JSON record to \texttt{emergent\_nodes.json}, invalidates caches, deletes the pending entry, and replies with an ack.
+\item The frontend toggles the button to confirmed state (Figure~\ref{fig:screenshot-confirmed}).
+\end{enumerate}
+
+If the learner does not click, the entry remains only in session memory and is discarded on disconnect.
+
+\subsection{Cache Invalidation and Read-Time Merge}
+
+\begin{sloppypar}
+The persistence layer in \texttt{datasets.mjs} handles the merge at \emph{read} time, not write time.
+\end{sloppypar}
+\texttt{readDatasetGraph(slug)} reads \texttt{graph.json} and appends each persisted emergent node and edge before caching.
+\texttt{readDatasetEmbeddings(slug)} does the same for vectors.
+The canonical \texttt{graph.json} on disk is never modified; a learner who wants to start over can delete \texttt{emergent\_nodes.json} without touching build-pipeline output.
+
+\subsection{Why Explicit Consent}
+
+We initially auto-persisted every generated node.
+We reverted this after observing that exploratory questions (``what if I asked it about quantum computing?'') filled the substrate with junk concepts that polluted subsequent embedding searches.
+
+We also considered confirm-on-disconnect via a tab-close dialog, but browsers fire this inconsistently and the right moment to confirm is immediately after seeing the node, not later.
+
+Explicit consent also gives us a clean signal of which generated nodes the learner found valuable (Section~\ref{sec:eval}).
